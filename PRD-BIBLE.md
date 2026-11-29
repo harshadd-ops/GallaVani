@@ -5,7 +5,10 @@
 > **Track:** 04 · Small Business · Scaler × Wispr Flow "India Runs on Voice" 2026
 > **Deadline:** 30 Nov 2026, 11:59 PM IST (Submit is final once verified)
 > **Owner of this doc:** Claude (Principal Product Architect / Lead Engineer)
-> **Status:** Waiting for team approval (see §15 for the open questions)
+> **Status:** Approved and built (29–30 Nov 2026). Changes made during the build:
+> - Optional AI assist uses **Google Gemini** (`GEMINI_API_KEY`, default `gemini-flash-lite-latest`), with Anthropic as the fallback. It rewrites messy text that the rules engine then re-parses, so it still never touches prices.
+> - Eval: a 202-utterance tuned corpus **plus a 30-utterance held-out set** (96.7% on first scoring), so we report an honest generalisation number.
+> - Docker smoke test unsets host-shell keys, so "zero-key" really means zero keys.
 
 ---
 

@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+internal/
+.claude/
+.serena/
+deck/deck.built.html
