@@ -2,10 +2,14 @@
 # Works with NO .env file and NO API keys. All variables below are optional enhancements.
 services:
   gallavani:
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://gallavani.duckdns.org}
     image: gallavani:latest
     ports:
-      - "3000:3000"
+      # Local default: 3000 on all interfaces. Behind a reverse proxy set GALLAVANI_BIND=127.0.0.1:3130 in .env.
+      - "${GALLAVANI_BIND:-3000}:3000"
     env_file:
       - path: ./.env
         required: false

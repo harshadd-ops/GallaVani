@@ -15,11 +15,11 @@ GallaVani is architected around one non-negotiable invariant: **money is owned b
 
 ## Live Application & Verification Endpoints
 
-- [Counter App & Interactive Landing (`/`)](http://localhost:3000/): Desktop view shows the interactive story on the left and the real, live kirana phone app pinned on the right; mobile view goes full-screen into the 4-tab counter app (`Bolo`, `Khata`, `Aaj`, `Aur`).
-- [Live Hinglish Evaluation Harness (`/eval`)](http://localhost:3000/eval): Executes the 202-utterance golden corpus, 30-utterance held-out set, and simulated ASR noise perturbation sweep live in the browser, plus an interactive NLU parser probe.
-- [Full Technical & Evaluation Briefing (`/llms-full.txt`)](http://localhost:3000/llms-full.txt): Complete self-contained Markdown documentation of GallaVani's architecture, NLU pipeline, state machine, ledger invariants, Track 04 alignment, and full evaluation tables.
-- [Zero-Key Health Probe (`/api/health`)](http://localhost:3000/api/health): Returns `{"ok":true,"app":"gallavani","time":"..."}` (HTTP 200).
-- [Cloud Tier Status Probe (`/api/config`)](http://localhost:3000/api/config): Reports `"ready"` or `"not set"` for optional `assist` (Gemini/Claude), `stt` (Sarvam `saaras:v4`), and `tts` (Sarvam `bulbul:v4-flash`) without ever exposing key material.
+- [Counter App & Interactive Landing (`/`)](https://gallavani.duckdns.org/): Desktop view shows the interactive story on the left and the real, live kirana phone app pinned on the right; mobile view goes full-screen into the 4-tab counter app (`Bolo`, `Khata`, `Aaj`, `Aur`).
+- [Live Hinglish Evaluation Harness (`/eval`)](https://gallavani.duckdns.org/eval): Executes the 202-utterance golden corpus, 30-utterance held-out set, and simulated ASR noise perturbation sweep live in the browser, plus an interactive NLU parser probe.
+- [Full Technical & Evaluation Briefing (`/llms-full.txt`)](https://gallavani.duckdns.org/llms-full.txt): Complete self-contained Markdown documentation of GallaVani's architecture, NLU pipeline, state machine, ledger invariants, Track 04 alignment, and full evaluation tables.
+- [Zero-Key Health Probe (`/api/health`)](https://gallavani.duckdns.org/api/health): Returns `{"ok":true,"app":"gallavani","time":"..."}` (HTTP 200).
+- [Cloud Tier Status Probe (`/api/config`)](https://gallavani.duckdns.org/api/config): Reports `"ready"` or `"not set"` for optional `assist` (Gemini/Claude), `stt` (Sarvam `saaras:v4`), and `tts` (Sarvam `bulbul:v4-flash`) without ever exposing key material.
 
 ## Core Architecture & Source Modules
 

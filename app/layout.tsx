@@ -8,11 +8,11 @@ import "@fontsource/noto-sans-devanagari/400.css";
 import "@fontsource/noto-sans-devanagari/600.css";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gallavani.duckdns.org";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "GallaVani · Bolke likho, khata pakka",
+  title: "GallaVani",
   description:
     "Voice-first udhaar & cash ledger for Indian kirana counters. Speak one Hinglish sentence and get a checked, itemised entry. Works offline with zero API keys.",
   applicationName: "GallaVani",
@@ -48,21 +48,24 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: [{ url: "/gallavani-icon.png", type: "image/png", sizes: "512x512" }],
+    icon: [
+      { url: "/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
+    ],
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
     url: siteUrl,
     siteName: "GallaVani",
-    title: "GallaVani · Bolke likho, khata pakka",
+    title: "GallaVani",
     description:
       "Voice-first udhaar & cash ledger for Indian kirana counters. Speak one Hinglish sentence and get a checked, itemised entry. 100% on 202-utterance corpus, 96.7% held-out, zero API keys required.",
     images: [{ url: "/gallavani-logo.png", width: 1024, height: 1024, alt: "GallaVani emblem" }],
   },
   twitter: {
     card: "summary",
-    title: "GallaVani · Bolke likho, khata pakka",
+    title: "GallaVani",
     description:
       "Voice-first udhaar & cash ledger for Indian kirana counters. Offline-first Hinglish NLU, zero API keys required.",
     images: ["/gallavani-logo.png"],
