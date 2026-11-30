@@ -14,3 +14,6 @@ npm-debug.log*
 .DS_Store
 .serena/
 .claude/
+AGENTS.md
+deck/deck.built.html
+deck/~$*

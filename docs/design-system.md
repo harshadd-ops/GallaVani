@@ -3,13 +3,12 @@
 *   **Author:** harshadd-ops
 *   **Status:** Proposed
 *   **Date:** 2026-11-29
-*   **Verified Source Codebase:** `D:\Hackathons\wisprflow_hackathon` (`dealdesk-live`)
 
 --------------------------------------------------------------------------------
 
 ## 0. Scope, Portability & Brand Safety
 
-This specification captures every visual token, typographic rule, surface treatment, layout grid, scroll physics hook, GSAP choreography timeline, CSS micro-interaction, pointer/keyboard modality rule, voice-burst detector, inline SVG/DOM visual, interactive component blueprint, responsive breakpoint, accessibility contract, reduced-motion fallback, and print/PDF rule verified in the shipped source code of `D:\Hackathons\wisprflow_hackathon`.
+This specification captures every visual token, typographic rule, surface treatment, layout grid, scroll physics hook, GSAP choreography timeline, CSS micro-interaction, pointer/keyboard modality rule, voice-burst detector, inline SVG/DOM visual, interactive component blueprint, responsive breakpoint, accessibility contract, reduced-motion fallback, and print/PDF rule verified in the shipped source code of the reference codebase.
 
 Every rule is decoupled from sales-proposal business logic so you can drop this file into any web project and reproduce the exact look, feel, and motion language.
 
@@ -54,7 +53,7 @@ Every rule is decoupled from sales-proposal business logic so you can drop this 
 
 ### Verified Reality Check (Cursor Effects & Assets)
 
-1.  **Zero cursor-following or magnetic-pointer physics exist in the shipped codebase.** There is no custom cursor, cursor trail, magnetic button attraction, or mouse-coordinate parallax anywhere in `D:\Hackathons\wisprflow_hackathon`. Pointer events do exactly two things: toggle `html[data-input="pointer"]` so mouse clicks do not trigger keyboard focus rings on the always-focused command pill, and record whether a click occurred inside the interactive workspace (`#desk`, `[data-pill]`, `[data-console]`) within the last `600ms` so blur refocus works for mouse clicks without hijacking keyboard `Tab`.
+1.  **Zero cursor-following or magnetic-pointer physics exist in the shipped codebase.** There is no custom cursor, cursor trail, magnetic button attraction, or mouse-coordinate parallax anywhere in the reference codebase. Pointer events do exactly two things: toggle `html[data-input="pointer"]` so mouse clicks do not trigger keyboard focus rings on the always-focused command pill, and record whether a click occurred inside the interactive workspace (`#desk`, `[data-pill]`, `[data-console]`) within the last `600ms` so blur refocus works for mouse clicks without hijacking keyboard `Tab`.
 2.  **Zero static image, video, audio, Lottie, icon-pack, or local font files exist.** `public/` contains only `.gitkeep` (plus `app/favicon.ico`). No icon package (`lucide-react`, Heroicons, etc.) is installed. Every graphic is built from 3 inline SVGs, CSS primitives, DOM bars/squares, or plain Unicode glyphs (`✓`, `↶`, `↷`, `⏎`, `→`, `◷`, `⊞`, `←`, `?`, `−`).
 3.  **Brand & license boundary.** Only open-source SIL OFL fonts (`EB Garamond`, `Figtree`, `JetBrains Mono`) and original CSS/GSAP/SVG/DOM implementations belong in downstream projects. Never copy third-party trademarks, logos, wordmarks, copyrighted media, marketing copy, or external Webflow scripts.
 
@@ -713,7 +712,7 @@ Downstream projects pick whichever blueprints fit their product and choose their
 
 ## 11. Fenced Annex — Unbuilt & Partial Reference Artifacts (STRICT OPT-IN ONLY)
 
-> **STRICT OPT-IN BOUNDARY:** The three artifacts below exist in `D:\Hackathons\wisprflow_hackathon` only as unused CSS rules, registered-but-unused plugins, or legacy design-doc notes. None of them render in the shipped application. **Do NOT implement any item in this annex unless a downstream project explicitly opts in.**
+> **STRICT OPT-IN BOUNDARY:** The three artifacts below exist in the reference codebase only as unused CSS rules, registered-but-unused plugins, or legacy design-doc notes. None of them render in the shipped application. **Do NOT implement any item in this annex unless a downstream project explicitly opts in.**
 
 1.  **Unused CSS Marquee (`app/globals.css:127–130`):**
     *   `@keyframes marquee { to { transform: translateX(-50%); } }`
@@ -722,7 +721,7 @@ Downstream projects pick whichever blueprints fit their product and choose their
     *   Requires duplicated track items inside `.marquee > .marquee-track`; no component renders `.marquee` in the shipped repo.
 2.  **Registered-But-Unused `MotionPathPlugin` (`lib/motion.ts:7, 10`):**
     *   Registered in `gsap.registerPlugin(...)` for an earlier `60px`-midpoint curved card path idea. Shipped code achieves the card arc more reliably via nested `[data-arc]` vertical yoyo lift inside transform-only `Flip.from`.
-3.  **Legacy Unbuilt Effects (`D:\Hackathons\wisprflow_hackathon\design.md` §4.3, §6.7):**
+3.  **Legacy Unbuilt Effects (the original design notes §4.3, §6.7):**
     *   **3D Cylindrical Wave Deck (§6.7):** `ScrollTrigger({ pin: true, scrub: true })`, `perspective: 100vw`, `transformOrigin: "50% 50% -26vw"` (`ORBIT = 26vw`), `rotateX` `-50° → +50°`, per-card duration `1.1`, ease `"power1.inOut"`, total travel `170vw`, pin `220vh–350vh`, mobile fallback to horizontal scroll-snap. Never built in JSX.
     *   **Burst `SplitText` Char Reveal (§4.3):** Legacy spec proposed a `SplitText` character reveal when a voice burst arrives; shipped code flashes the pill outer halo `--signal` for `150ms` instead.
 
