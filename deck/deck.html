@@ -177,24 +177,6 @@
   <div class="foot"><span>No AI ever invents a rupee amount: prices come only from the shop catalog.</span><span>05</span></div>
 </section>
 
-<!-- 6. Flow -->
-<section class="slide">
-  <span class="tag">Section 1 · Problem &amp; Solution</span>
-  <h1 class="t">One sentence, one verified entry</h1>
-  <p class="sub">Five steps, under the shopkeeper's voice alone. This exact flow is in the automated test corpus.</p>
-  <div class="body">
-    <div class="grid" style="grid-template-columns:repeat(5,1fr); gap:14px">
-      <div class="card" style="min-height:290px"><div class="ring r1" style="margin-bottom:12px">1</div><h3>Understand</h3><p class="small">Strips filler and resolves the self-correction: <span class="strike">1 L tel</span> → 2 L tel. Pau, aadha, sawa, dedh and dhai become exact quantities.</p></div>
-      <div class="card" style="min-height:290px"><div class="ring r2" style="margin-bottom:12px">2</div><h3>Price in code</h3><p class="small">Atta 2 kg × ₹55 = ₹110. Oil 2 L × ₹145 = ₹290. ₹50 cash jama. Net udhaar +₹350, in integer paise.</p></div>
-      <div class="card" style="min-height:290px"><div class="ring r4" style="margin-bottom:12px">3</div><h3>Ask only what's unclear</h3><p class="small">Two customers called Ramesh Sharma: "Gali do wale ya Gali paanch wale?" Answer by voice or tap the big card.</p></div>
-      <div class="card" style="min-height:290px"><div class="ring r5" style="margin-bottom:12px">4</div><h3>Read back</h3><p class="small">"Naya baaki teen sau pachaas. Save karein?" The mic re-opens by itself; the shopkeeper says "Haan, bhej do".</p></div>
-      <div class="card navybg" style="min-height:290px"><div class="ring r6" style="margin-bottom:12px">5</div><h3>Save + receipt</h3><p class="small">Append-only ledger entry, an itemised WhatsApp parchi through a free wa.me link, and one-step voice undo.</p></div>
-    </div>
-    <div class="card tint"><p class="small"><b>Also by voice:</b> lookups ("Ramesh ka baaki kitna hai?", "Aaj ka hisaab"), payments ("Sunita ne sau rupaye diye"), edits while confirming ("ek Maggi aur jodo"), new items ("Yeh naya item hai, daam kitna?", then learned) and undo ("pichli entry cancel karo").</p></div>
-  </div>
-  <div class="foot"><span>GallaVani · Team Chanakya</span><span>06</span></div>
-</section>
-
 <!-- 7. What the shopkeeper sees and hears -->
 <section class="slide">
   <span class="tag">Product</span>
@@ -218,26 +200,9 @@
         <div class="uirow"><span>Fortune Oil, 2 L × ₹145</span><b>₹290</b></div>
         <div class="uirow"><span>Jama ₹50 · Kul baaki</span><b>₹350</b></div></div>
     </div>
+    <p class="small" style="text-align:center">Also by voice: lookups ("Ramesh ka baaki kitna hai?"), payments ("Sunita ne sau rupaye diye"), edits while confirming ("ek Maggi aur jodo"), new items (priced by voice, then learned) and undo ("pichli entry cancel karo").</p>
   </div>
-  <div class="foot"><span>Try it: ▶ 45-sec tour or sample chips, with no mic and no keys.</span><span>07</span></div>
-</section>
-
-<!-- 8. Voice-first -->
-<section class="slide">
-  <span class="tag">Product</span>
-  <h1 class="t">Voice-first, not voice-added</h1>
-  <div class="body">
-    <div class="grid g3">
-      <div class="card"><div class="kpi">HANDS</div><p style="margin-top:12px">Covered in flour or oil, weighing goods and counting cash. Typing during rush hour isn't realistic.</p></div>
-      <div class="card"><div class="kpi">EYES</div><p style="margin-top:12px">On the scale, the customer and the cash drawer. GallaVani speaks back; money is shown large enough to read from three feet away.</p></div>
-      <div class="card"><div class="kpi">HABIT</div><p style="margin-top:12px">Items are already said aloud. One sentence covers the customer, several items, arithmetic and corrections.</p></div>
-    </div>
-    <div class="grid g2">
-      <div class="card tint"><h3>Designed around Wispr's published principles</h3><ul class="small"><li><b>Zero-edit:</b> self-corrections and filler removal are automatic. A live Zero-Edit Rate (bills confirmed on the first read-back) is shown in the product.</li><li><b>Clean result at the pause:</b> interim speech is shown faint; the parsed bill appears when the speaker stops.</li><li><b>Personal context:</b> new items and customers are learned from the shopkeeper's own words.</li></ul></div>
-      <div class="card tint"><h3>Any voice keyboard is an input</h3><p class="small">Wispr Flow's public developer API is enterprise-only, so we don't claim to use it. GallaVani detects OS-level dictation bursts (Wispr Flow, Gboard voice typing, Windows/macOS dictation) typed into its command box and submits automatically.</p></div>
-    </div>
-  </div>
-  <div class="foot"><span>Honesty note: no Wispr SDK or API is used; OS dictation is supported as an input layer.</span><span>08</span></div>
+  <div class="foot"><span>Try it: ▶ 45-sec tour or sample chips, with no mic and no keys. No AI ever invents a rupee amount.</span><span>06</span></div>
 </section>
 
 <!-- 9. Capabilities -->
@@ -256,9 +221,9 @@
       <div class="card"><div class="row" style="margin-bottom:10px"><div class="ring r7">dB</div><h3 style="margin:0">Noise-hardened</h3></div><p class="small">N-best consensus, catalog-only prices, sanity bounds, keypad after two misses. Tested with simulated noise, not yet field audio.</p></div>
       <div class="card"><div class="row" style="margin-bottom:10px"><div class="ring r1">▣</div><h3 style="margin:0">Local-first</h3></div><p class="small">Ledger on the device (IndexedDB). No server, account or key needed for the core flow.</p></div>
     </div>
-    <div class="card navybg"><p class="small"><b>Judge path with no mic:</b> sample utterance chips, typed or dictated input, and a 45-second guided tour that runs the full flow with real speech output and real ledger writes.</p></div>
+    <div class="card navybg"><p class="small"><b>Voice-first, not voice-added:</b> hands are busy and eyes are on the counter, so one spoken sentence does the work, and a live Zero-Edit Rate shows bills confirmed on the first read-back. Wispr Flow and Gboard dictation work as typed input (no Wispr SDK or API is used). <b>No mic?</b> Sample chips, typing and a 45-second guided tour run the full flow.</p></div>
   </div>
-  <div class="foot"><span>GallaVani · Team Chanakya</span><span>09</span></div>
+  <div class="foot"><span>GallaVani · Team Chanakya</span><span>07</span></div>
 </section>
 
 <!-- 10. Measured -->
@@ -278,7 +243,7 @@
       <div class="card tint"><h3>Why safe-failure is the headline</h3><p class="small">Public 2026 research (Vimarsha, arXiv:2609.24199, S41) reports state-of-the-art Indic ASR degrading from about 10–15% WER on clean audio to 27–34% in noisy real-world audio. We don't claim accuracy in 80 dB. We design so <b>a misheard number is caught before money moves</b>.</p></div>
     </div>
   </div>
-  <div class="foot"><span>All numbers generated by the repo's eval/run.ts and listed in eval/REPORT.md.</span><span>10</span></div>
+  <div class="foot"><span>All numbers generated by the repo's eval/run.ts and listed in eval/REPORT.md.</span><span>08</span></div>
 </section>
 
 <!-- 11. Architecture -->
@@ -294,7 +259,7 @@
     <div class="layer"><div class="name">Speech out &amp; UX</div><div class="chips"><span class="chip">Device voice hi-IN · Sarvam (optional)</span><span class="chip">Amounts in Hindi words</span><span class="chip">Chupke filter</span><span class="chip">wa.me receipts</span><span class="chip">/eval page</span></div></div>
     <div class="layer"><div class="name">Optional AI assist</div><div class="chips"><span class="chip p">Gemini or Claude, low-confidence turns only</span><span class="chip p">Rewrites text; the rules engine re-parses it</span><span class="chip p">Never sees or sets prices</span><span class="chip">"key not set" without a key</span></div></div>
   </div>
-  <div class="foot"><span>One Next.js container: docker compose up → port 3000. Stateless server; it only proxies the optional keyed APIs.</span><span>11</span></div>
+  <div class="foot"><span>One Next.js container: docker compose up → port 3000. Stateless server; it only proxies the optional keyed APIs.</span><span>09</span></div>
 </section>
 
 <!-- 12. Competition -->
@@ -312,7 +277,7 @@
     </div>
     <div class="card navybg"><p class="small"><b>Our combination:</b> zero-key and offline in one container, plus self-correction, slot-level voice disambiguation, privacy mode, reversal-only undo and a 202 + 30 utterance eval in CI. We are not the only team with self-correction or paise maths. We are building the whole counter conversation, end to end.</p></div>
   </div>
-  <div class="foot"><span>Sources: github.com/painbaba/kiranaledger (S48), MohammedTouseef6360/demo-KVA (S49), sakshi12saboo/bolo-khata (S50), Sarcastic-Soul/pakka (S51), nova-rishabh/Dukan-dost (S52).</span><span>12</span></div>
+  <div class="foot"><span>Sources: github.com/painbaba/kiranaledger (S48), MohammedTouseef6360/demo-KVA (S49), sakshi12saboo/bolo-khata (S50), Sarcastic-Soul/pakka (S51), nova-rishabh/Dukan-dost (S52).</span><span>10</span></div>
 </section>
 
 <!-- 13. Market -->
@@ -339,82 +304,43 @@
       </div>
     </div>
   </div>
-  <div class="foot"><span>All market figures are estimates or third-party reported numbers; sources on the final slide.</span><span>13</span></div>
+  <div class="foot"><span>All market figures are estimates or third-party reported numbers; sources on the final slide.</span><span>11</span></div>
 </section>
 
-<!-- 14. Persona -->
+<!-- P. Beachhead + exclusion -->
 <section class="slide">
   <span class="tag">Section 2 · Who It Is For</span>
-  <h1 class="t">Beachhead user</h1>
-  <p class="sub">The Tier-2/3 kirana counter in rush hour</p>
-  <div class="body">
-    <div class="grid g2">
-      <div class="card"><h3>Kirana owner or counter helper</h3><ul class="small">
-        <li>Speaks Hindi or Hinglish with a regional accent and mixes English brand names with local weights (pau, sawa, dedh).</li>
-        <li>Mid-range Android phone propped at the counter, patchy internet, shared with family.</li>
-        <li>60–120 entries a day; gives credit to 30–150 regular households (team estimate).</li>
-        <li>Has tried Khatabook or OkCredit and gone back to the notebook in rush hour.</li></ul></div>
-      <div class="card"><h3>Success looks like (Round 1 pilot targets)</h3><ul class="small">
-        <li>≥75% of rush-hour credit entries logged by voice by Day 30.</li>
-        <li>Median under 6 s from speaking to saving, versus roughly 45 s of typing.</li>
-        <li>≥90% of bills confirmed with "haan" on the first read-back.</li>
-        <li>≥₹3,000 a month of credit recovered; under 2% disputes after receipts.</li>
-        <li>≥65% of stores still active at Day 30.</li></ul></div>
-    </div>
-    <div class="card navybg"><p class="small"><b>Design rules from this persona:</b> no typing needed on the main screen · money readable from three feet · touch targets of at least 56 px · works offline · nothing spoken that embarrasses a customer · no ads, ever.</p></div>
-  </div>
-  <div class="foot"><span>Targets are pilot goals defined in Round 1, not results.</span><span>14</span></div>
-</section>
-
-<!-- 15. Who we leave out -->
-<section class="slide">
-  <span class="tag">Section 2 · Who It Is For</span>
-  <h1 class="t">Who we leave out today</h1>
-  <p class="sub">Being honest about exclusion is how we decide what to build next</p>
+  <h1 class="t">Beachhead user &amp; who we leave out</h1>
+  <p class="sub">The Tier-2/3 kirana counter in rush hour, and the honest limits of today's prototype</p>
   <div class="body">
     <div class="stack">
-      <div class="rc r"><b>Tamil, Bengali and other regional speakers:</b> today GallaVani understands Hindi and Hinglish only. <b>Plan:</b> Marathi, Gujarati and Tamil lexicons on the same pipeline.</div>
-      <div class="rc r"><b>Firefox or older-browser users without a Sarvam key:</b> no free browser speech recognition there. <b>Plan:</b> typing, sample chips and OS dictation work today; Sarvam or Bhashini as the cloud tier.</div>
-      <div class="rc r"><b>Shopkeepers who can't read the screen:</b> Chupke mode shows balances on screen only, so they lose the private view. <b>Plan:</b> earpiece or whisper read-back of balances (Round 3).</div>
-      <div class="rc r"><b>Customers without WhatsApp:</b> they don't get the itemised parchi. <b>Plan:</b> a printable or spoken receipt on the counter.</div>
-      <div class="rc r"><b>Very noisy stalls (80+ dB):</b> recognition degrades. <b>Plan:</b> a field-recorded noisy-audio eval set and a headset push-to-talk.</div>
+      <div class="rc"><b>Beachhead user:</b> a kirana owner or counter helper speaking Hindi or Hinglish with a regional accent, on a mid-range Android phone with patchy internet, logging 60–120 entries a day for 30–150 credit households (team estimate). Has tried Khatabook or OkCredit and gone back to the notebook.</div>
+      <div class="rc"><b>Success (Round 1 pilot targets, not results):</b> ≥75% of rush-hour entries by voice by Day 30 · median under 6 s from speaking to saving · ≥90% of bills confirmed on the first read-back · ≥₹3,000/month of credit recovered · ≥65% of stores active at Day 30.</div>
+      <div class="rc r"><b>Left out today: Tamil, Bengali and other regional speakers</b> (Hindi and Hinglish only). <b>Plan:</b> Marathi, Gujarati and Tamil lexicons on the same pipeline.</div>
+      <div class="rc r"><b>Left out today: Firefox users without a Sarvam key</b> (no free browser speech there). <b>Plan:</b> typing, chips and OS dictation work now; Sarvam or Bhashini as the cloud tier.</div>
+      <div class="rc r"><b>Left out today: shopkeepers who can't read the screen</b> lose Chupke's private view. <b>Plan:</b> earpiece read-back of balances (Round 3).</div>
+      <div class="rc r"><b>Left out today: customers without WhatsApp, and very noisy 80+ dB stalls.</b> <b>Plan:</b> a printed or spoken receipt, and a field-recorded noise eval with headset push-to-talk.</div>
     </div>
   </div>
-  <div class="foot"><span>GallaVani · Team Chanakya</span><span>15</span></div>
+  <div class="foot"><span>Design rules from this persona: no typing needed · money readable from three feet · works offline · nothing spoken that embarrasses a customer · no ads.</span><span>12</span></div>
 </section>
 
-<!-- 16. Dependencies -->
+<!-- D. Dependencies -->
 <section class="slide">
   <span class="tag">Section 3 · Dependencies &amp; Risks</span>
   <h1 class="t">Third-Party Dependencies &amp; Risks</h1>
   <p class="sub">For each dependency: what it does, what it costs, and what we do if it gets costly or stops working</p>
   <div class="body">
-    <div class="stack">
-      <div class="rc"><b>Web Speech API (Chrome/Edge) · default speech-to-text.</b> Cost to us: ₹0 (recognition runs on Google's servers inside Chrome). <b>If it changes or stops:</b> Sarvam STT, OS dictation, typing or sample chips take over; the ledger never depends on it.</div>
-      <div class="rc"><b>Browser speechSynthesis · read-back voice.</b> Cost: ₹0, on the device. <b>If a Hindi voice is missing:</b> an en-IN voice plus the on-screen read-back.</div>
-      <div class="rc"><b>Sarvam AI · optional premium STT and TTS.</b> Cost: STT ₹0.49/min (₹0.38 Business), TTS ₹3.00 per 1,000 characters (S37, S38). Always-on STT would be about ₹245/shop/month. <b>If it gets costly:</b> used only on low-confidence turns and capped per shop; a 3 s timeout falls back to the free tier.</div>
-      <div class="rc"><b>Google Gemini (or Anthropic Claude) · optional rewrite of messy text on about 5% of turns.</b> Cost: about ₹0.17 per call (modelled estimate). <b>If it gets costly or stops:</b> remove the key; the rules engine plus a clarifying question still work, and it never sets prices.</div>
-      <div class="rc"><b>WhatsApp · customer receipts.</b> Cost: wa.me links ₹0. The Business API costs ₹0.115 per utility message from 1 Oct 2026, about ₹345/shop/month at 100 receipts a day (S39). <b>If wa.me changes:</b> an on-screen or printed receipt; the Business API only for weekly digests.</div>
+    <div class="stack" style="gap:9px">
+      <div class="rc"><b>Browser Web Speech API + speechSynthesis · default voice in and out.</b> Cost to us: ₹0 (Chrome sends recognition to Google's servers; the voice runs on the device). <b>If it changes or stops:</b> Sarvam STT, OS dictation, typing or chips take over, plus on-screen read-back; the ledger never depends on it.</div>
+      <div class="rc"><b>Sarvam AI · optional premium STT and TTS.</b> STT ₹0.49/min (₹0.38 Business), TTS ₹3.00 per 1,000 characters (S37, S38); always-on STT would be about ₹245/shop/month. <b>If it gets costly:</b> used only on low-confidence turns and capped per shop; a 3 s timeout falls back to the free tier.</div>
+      <div class="rc"><b>Google Gemini or Anthropic Claude · optional rewrite of messy text on about 5% of turns.</b> About ₹0.17 per call (modelled on Gemini 3.6 Flash's published rate, an upper bound; our default is the cheaper flash-lite alias). <b>If it gets costly or stops:</b> remove the key; the rules engine plus a clarifying question still work, and it never sets prices.</div>
+      <div class="rc"><b>WhatsApp · customer receipts.</b> wa.me links cost ₹0. The Business API costs ₹0.115 per utility message from 1 Oct 2026, about ₹345/shop/month at 100 receipts a day (S39). <b>If wa.me changes:</b> an on-screen or printed receipt; the Business API only for weekly digests.</div>
+      <div class="rc"><b>Bhashini (MeitY) · planned sovereign STT,</b> from ₹1,000/month (S37), one tier of several. <b>Wispr Flow · not a runtime dependency:</b> its public API is enterprise-only (S16, S17); its dictation works as typed input today.</div>
+      <div class="rc"><b>Hosting · any Docker host,</b> stateless server. <b>If the host goes down:</b> the app runs locally in Docker or offline in the browser, and ledger data stays on the device. <b>Net effect:</b> with every key removed, the full product still works at ₹0 marginal cost per shop.</div>
     </div>
   </div>
-  <div class="foot"><span>Continued on the next slide. USD→INR at ~₹85/$ (estimate). Re-verify all rates before launch.</span><span>16</span></div>
-</section>
-
-<!-- 17. Dependencies continued -->
-<section class="slide">
-  <span class="tag">Section 3 · Dependencies &amp; Risks</span>
-  <h1 class="t">Dependencies: rates and fallbacks</h1>
-  <div class="body">
-    <div class="stack">
-      <div class="rc"><b>Gemini rate used for modelling:</b> Gemini 3.6 Flash standard, about $1.50 / $7.50 per million input/output tokens, with an introductory $0.75 / $3.75 until 31 Dec 2026 (Google pricing pages, Nov 2026). Our code defaults to the cheaper flash-lite alias, so this is an upper bound. Verify on the rate card.</div>
-      <div class="rc"><b>Anthropic Claude (Haiku) · alternate assist.</b> Per-token pricing, verify on the rate card. Same guardrails; swappable with one environment variable.</div>
-      <div class="rc"><b>Bhashini (MeitY) · planned sovereign STT.</b> Starter plan from ₹1,000/month, about ₹0.55/min (S37). <b>Risk:</b> latency and rate-limit variance, so it is one tier of several. It reduces dependence on any single foreign provider.</div>
-      <div class="rc"><b>Wispr Flow · not a runtime dependency.</b> Its public API has been sunset and is enterprise-only (S16, S17). OS dictation through Wispr Flow works as an input today; a Canto-class STT could plug in through an enterprise agreement.</div>
-      <div class="rc"><b>Hosting · any Docker host.</b> A free tier is enough for a demo; the server is stateless. <b>If the host goes down:</b> the app runs locally in Docker or offline in the browser, and ledger data stays on the device.</div>
-    </div>
-    <div class="card navybg"><p class="small"><b>Net effect:</b> every paid dependency is optional and has a timeout. Turning off every key leaves the full product working at ₹0 marginal cost per shop.</p></div>
-  </div>
-  <div class="foot"><span>Sources: S16/S17 Wispr API status · S37/S38 Sarvam pricing · S39 WhatsApp India rate card · Google Gemini pricing pages (Nov 2026).</span><span>17</span></div>
+  <div class="foot"><span>USD→INR at ~₹85/$ (estimate). Re-verify all rates before launch.</span><span>13</span></div>
 </section>
 
 <!-- 18. Unit economics -->
@@ -434,7 +360,7 @@
       <div class="card tint"><h3>If a provider gets expensive or shuts down</h3><p class="small">The parser runs first; the cloud is used only when confidence is low, with one turn of audio per escalation and cached speech fragments. Turning off any key keeps the full product working, with slightly lower accuracy in heavy noise, which read-back, slot questions and undo already handle.</p></div>
     </div>
   </div>
-  <div class="foot"><span>Modelled estimates from the cited rates (S37–S39); ~₹0.17 per AI call assumes ~600 input + 150 output tokens.</span><span>18</span></div>
+  <div class="foot"><span>Modelled estimates from the cited rates (S37–S39); ~₹0.17 per AI call assumes ~600 input + 150 output tokens.</span><span>14</span></div>
 </section>
 
 <!-- 19. Business model -->
@@ -453,7 +379,7 @@
       <div class="card tint"><h3>Why incumbents won't just copy it</h3><p class="small">They are built around touch forms and earn through caps and ads. Rebuilding entry around noisy, self-correcting counter speech with deterministic money safety is a product redesign, not a feature toggle.</p></div>
     </div>
   </div>
-  <div class="foot"><span>Pricing is a hypothesis to be tested in pilots.</span><span>19</span></div>
+  <div class="foot"><span>Pricing is a hypothesis to be tested in pilots.</span><span>15</span></div>
 </section>
 
 <!-- 20. GTM -->
@@ -476,7 +402,7 @@
       <div class="card"><div class="row" style="margin-bottom:8px"><div class="ring r6">6</div><h3 style="margin:0">Voice keyboards</h3></div><p class="small">Works with Gboard voice typing and Wispr Flow dictation as typed input, so phones' existing voice tools become entry points.</p></div>
     </div>
   </div>
-  <div class="foot"><span>Targets are goals, not traction. Cluster density first, then channel partners.</span><span>20</span></div>
+  <div class="foot"><span>Targets are goals, not traction. Cluster density first, then channel partners.</span><span>16</span></div>
 </section>
 
 <!-- 21. Risks -->
@@ -495,7 +421,7 @@
       <div class="rc r"><b>Incumbents add voice →</b> our wedge is the full counter conversation (corrections, questions, privacy, undo), not a mic button; speed of entry under pressure is the measurable difference.</div>
     </div>
   </div>
-  <div class="foot"><span>DPDP timeline per MeitY notification (G.S.R. 843(E)/846(E)).</span><span>21</span></div>
+  <div class="foot"><span>DPDP timeline per MeitY notification (G.S.R. 843(E)/846(E)).</span><span>17</span></div>
 </section>
 
 <!-- 22. Round 3 -->
@@ -515,44 +441,30 @@
       <div class="card navybg"><h3>Our ask</h3><p class="small">An introduction to one FMCG distributor for a pilot cluster, and to the Wispr enterprise team for a Canto-class voice-input trial.</p></div>
     </div>
   </div>
-  <div class="foot"><span>GallaVani · Team Chanakya</span><span>22</span></div>
+  <div class="foot"><span>GallaVani · Team Chanakya</span><span>18</span></div>
 </section>
 
-<!-- 23. Team -->
+<!-- T. Team + close -->
 <section class="slide">
   <span class="tag">Team</span>
   <h1 class="t">Why Team Chanakya</h1>
-  <div class="body">
-    <div style="display:grid; grid-template-columns:1fr 480px; gap:40px; align-items:center">
-      <div>
-        <p class="lab" style="font-size:15px">Team Chanakya · team of 3</p>
-        <ul style="margin-top:14px">
-          <li style="font-size:23px; margin-bottom:20px"><b>Pune Agri Hackathon Winner 2026</b>: currently working with the Government of Maharashtra</li>
-          <li style="font-size:23px; margin-bottom:20px"><b>VOIS Innovation Marathon Top 3</b> (630+ teams nationwide): backed by Vodafone Idea</li>
-          <li style="font-size:23px; margin-bottom:20px"><b>Techfiesta 2026 Agriculture Domain 1st Rank</b>: competed with international teams</li>
-          <li style="font-size:23px"><b>GallaVani, built end-to-end in Round 2:</b> a working prototype, 232 evaluated utterances (202 + 30 held-out) and a CI-verified zero-key Docker boot</li>
-        </ul>
-      </div>
-      <div style="display:grid; gap:10px">
-        <img src="assets/team-1.jpg" alt="Team Chanakya at a hackathon award ceremony" style="width:480px; height:262px; object-fit:cover; border-radius:6px">
-        <img src="assets/team-2.jpg" alt="Team Chanakya receiving an award" style="width:480px; height:262px; object-fit:cover; border-radius:6px">
-        <p class="xs" style="color:var(--muted)">Team Chanakya at past hackathon award ceremonies.</p>
+  <div class="body" style="gap:16px">
+    <div style="display:grid; grid-template-columns:1fr 400px; gap:36px; align-items:center">
+      <ul>
+        <li style="font-size:21px; margin-bottom:14px"><b>Pune Agri Hackathon Winner 2026</b>: currently working with the Government of Maharashtra</li>
+        <li style="font-size:21px; margin-bottom:14px"><b>VOIS Innovation Marathon Top 3</b> (630+ teams nationwide): backed by Vodafone Idea</li>
+        <li style="font-size:21px; margin-bottom:14px"><b>Techfiesta 2026 Agriculture Domain 1st Rank</b>: competed with international teams</li>
+        <li style="font-size:21px"><b>GallaVani, built end-to-end in Round 2</b> by a team of 3: working prototype, 232 evaluated utterances, CI-verified zero-key Docker boot</li>
+      </ul>
+      <div style="display:grid; gap:8px">
+        <img src="assets/team-1.jpg" alt="Team Chanakya at a hackathon award ceremony" style="width:400px; height:200px; object-fit:cover; border-radius:6px">
+        <img src="assets/team-2.jpg" alt="Team Chanakya receiving an award" style="width:400px; height:200px; object-fit:cover; border-radius:6px">
       </div>
     </div>
+    <div class="card navybg" style="text-align:center"><p style="font:500 20px/1.5 var(--sans)">Bolke likho. Khata pakka. · Try it: docker compose up → localhost:3000 · zero API keys · no mic needed: ▶ 45-sec tour · github.com/harshadd-ops/GallaVani</p></div>
+    <p style="text-align:center; font:800 44px/1 var(--sans); color:var(--navy)">THANK YOU</p>
   </div>
-  <div class="foot"><span>GallaVani · Team Chanakya</span><span>23</span></div>
-</section>
-
-<!-- 24. Close -->
-<section class="slide">
-  <div class="body" style="align-items:center; text-align:center; gap:22px">
-    <p style="font:800 64px/1.1 var(--sans)">Bolke likho. <span style="color:var(--navy)">Khata pakka.</span></p>
-    <p style="font:300 26px/1.4 var(--sans); max-width:1000px">One spoken sentence becomes a verified udhaar entry: corrected mid-sentence, priced in code, read back quietly when it should be, and always undoable.</p>
-    <div class="card navybg" style="max-width:1100px"><p style="font:500 22px/1.5 var(--sans)">Try it in one command: docker compose up → localhost:3000 · zero API keys · no mic needed: ▶ 45-sec tour, sample chips, typing or Wispr Flow / Gboard dictation</p></div>
-    <p style="font:400 20px/1.4 var(--sans); color:var(--muted)">github.com/harshadd-ops/GallaVani · Team Chanakya</p>
-    <p style="font:800 46px/1 var(--sans); color:var(--navy); margin-top:10px">THANK YOU</p>
-  </div>
-  <div class="foot"><span>GallaVani · Scaler × Wispr Flow "India Runs on Voice" 2026 · Track 04</span><span>24</span></div>
+  <div class="foot"><span>Photos: Team Chanakya at past hackathon award ceremonies.</span><span>19</span></div>
 </section>
 
 <!-- 25. Sources -->
@@ -573,7 +485,7 @@
       <div class="rc"><b>Gemini pricing:</b> cloud.google.com/vertex-ai/generative-ai/pricing; ai.google.dev/gemini-api/docs/pricing (Nov 2026). Market sizes are estimates unless attributed.</div>
     </div>
   </div>
-  <div class="foot"><span>Eval numbers: eval/REPORT.md in the repo.</span><span>25</span></div>
+  <div class="foot"><span>Eval numbers: eval/REPORT.md in the repo.</span><span>20</span></div>
 </section>
 
 </body>
