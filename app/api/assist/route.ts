@@ -33,28 +33,45 @@ export async function POST(req: Request) {
   try {
     let out: AssistOut | null = null;
     if (g.key) {
-      const res = await fetchWithTimeout(
+      const payload = JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 200,
+          responseMimeType: "application/json",
+          responseSchema: { type: "OBJECT", properties: { clean: { type: "STRING" }, note: { type: "STRING" } }, required: ["clean"] },
+        },
+      });
+      // Standard Gemini API (works for AIza... keys AND AQ... keys enabled on generativelanguage.googleapis.com)
+      let res = await fetchWithTimeout(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(g.model)}:generateContent`,
         {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": g.key },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM }] },
-            contents: [{ role: "user", parts: [{ text: user }] }],
-            generationConfig: {
-              temperature: 0,
-              maxOutputTokens: 200,
-              responseMimeType: "application/json",
-              responseSchema: { type: "OBJECT", properties: { clean: { type: "STRING" }, note: { type: "STRING" } }, required: ["clean"] },
-            },
-          }),
+          body: payload,
         },
-        4000,
+        5000,
       );
+      // Vertex AI Express Mode fallback for AQ. keys scoped to aiplatform.googleapis.com
+      if (!res.ok && g.key.startsWith("AQ.") && (res.status === 401 || res.status === 403 || res.status === 404)) {
+        const vertexModel = g.model.endsWith("-latest") ? "gemini-2.5-flash-lite" : g.model;
+        res = await fetchWithTimeout(
+          `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(vertexModel)}:generateContent?key=${encodeURIComponent(g.key)}`,
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: payload,
+          },
+          5000,
+        );
+      }
       if (!res.ok) throw new Error(`gemini ${res.status}`);
       const j = await res.json();
-      const txt: string = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-      out = JSON.parse(txt) as AssistOut;
+      const parts: Array<{ text?: string; thought?: boolean }> = j?.candidates?.[0]?.content?.parts ?? [];
+      const txt = parts.filter((p) => !p.thought && p.text).map((p) => p.text ?? "").join("");
+      const jsonStr = txt.includes("{") ? txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1) : txt;
+      out = JSON.parse(jsonStr) as AssistOut;
     } else {
       const res = await fetchWithTimeout(
         "https://api.anthropic.com/v1/messages",

@@ -18,9 +18,10 @@ export const serverEnv = {
   get sarvam() {
     return {
       key: clean(process.env.SARVAM_API_KEY),
-      sttModel: clean(process.env.SARVAM_STT_MODEL) || "saarika:v2.5",
-      ttsModel: clean(process.env.SARVAM_TTS_MODEL) || "bulbul:v2",
-      speaker: clean(process.env.SARVAM_TTS_SPEAKER) || "anushka",
+      sttModel: clean(process.env.SARVAM_STT_MODEL) || "saaras:v4",
+      ttsModel: clean(process.env.SARVAM_TTS_MODEL) || "bulbul:v4-flash",
+      speaker: clean(process.env.SARVAM_TTS_SPEAKER) || "simran_enhi_customer",
+      ttsLang: clean(process.env.SARVAM_TTS_LANG) || "hi-IN",
     };
   },
 };
@@ -37,8 +38,8 @@ export function configStatus() {
       provider: g.key ? "gemini" : a.key ? "anthropic" : null,
       model: g.key ? g.model : a.key ? a.model : null,
     },
-    stt: { sarvam: (s.key ? "ready" : "not set") as Status },
-    tts: { sarvam: (s.key ? "ready" : "not set") as Status },
+    stt: { sarvam: (s.key ? "ready" : "not set") as Status, model: s.key ? s.sttModel : null },
+    tts: { sarvam: (s.key ? "ready" : "not set") as Status, model: s.key ? s.ttsModel : null, speaker: s.key ? s.speaker : null, lang: s.key ? s.ttsLang : null },
   };
 }
 

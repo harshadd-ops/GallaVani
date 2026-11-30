@@ -49,6 +49,13 @@ export function CommandPill({ api }: { api: CounterApi }) {
     return () => ctx.revert();
   }, []);
 
+  // clear dictation timer on unmount
+  useEffect(() => {
+    return () => {
+      if (quiet.current) window.clearTimeout(quiet.current);
+    };
+  }, []);
+
   // error shake
   useEffect(() => {
     if (state === "error" && wrap.current && !reducedMotion()) gsap.fromTo(wrap.current, { x: 0 }, { x: 6, duration: 0.05, repeat: 5, yoyo: true, ease: "none", clearProps: "x" });
@@ -78,6 +85,7 @@ export function CommandPill({ api }: { api: CounterApi }) {
         if (t) {
           setText("");
           burst.current.reset();
+          if (ta.current) ta.current.style.height = "auto";
           void api.actions.submitText(t, "dictation");
         }
       }, QUIET_MS);

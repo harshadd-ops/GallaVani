@@ -158,8 +158,9 @@ function Row({ k, v, last }: { k: React.ReactNode; v: React.ReactNode; last?: bo
 
 function QuestionCards({ api }: { api: CounterApi }) {
   const { machine } = api;
-  const q = machine.question!;
-  const d = machine.draft!;
+  const q = machine.question;
+  const d = machine.draft;
+  if (!q || !d) return null;
   const keypad = machine.mode === "KEYPAD";
   const choose = (v: string | number) => api.actions.dispatch({ type: "TAP_CHOICE", value: v });
 
@@ -167,7 +168,8 @@ function QuestionCards({ api }: { api: CounterApi }) {
     return (
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" role="group" aria-label="Customer chuniye">
         {q.candidates.map((id, i) => {
-          const c = api.customers.find((x) => x.id === id)!;
+          const c = api.customers.find((x) => x.id === id);
+          if (!c) return null;
           const bal = balanceOf(api.events, id);
           return (
             <button key={id} onClick={() => choose(id)} className="lift rise rounded-[1rem] border-2 border-vast bg-lumen p-4 text-left">
@@ -191,7 +193,8 @@ function QuestionCards({ api }: { api: CounterApi }) {
     );
   }
   if (q.kind === "qty") {
-    const l = d.lines.find((x) => x.key === q.lineKey)!;
+    const l = d.lines.find((x) => x.key === q.lineKey);
+    if (!l) return null;
     const base = [...new Set([...q.options, 500, 1000, 2000, 5000].map((x) => (l.unit === "pack" || l.unit === "pc" || l.unit === "dozen" ? Math.max(1000, Math.round(x / 1000) * 1000) : x)))].slice(0, keypad ? 8 : 4);
     return (
       <div className="mt-4">

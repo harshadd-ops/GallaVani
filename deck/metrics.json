@@ -3,7 +3,7 @@
   "EVAL_BILL_EXACT_CLEAN": "100%",
   "EVAL_INTENT_ACC": "100%",
   "EVAL_SAFE_FAILURE": "100%",
-  "EVAL_P95_MS": "9.26 ms",
+  "EVAL_P95_MS": "1.67 ms",
   "EVAL_HELDOUT": "96.7% on 30 held-out utterances",
   "EVAL_HELDOUT_PCT": "96.7%",
   "EVAL_HELDOUT_N": "30",

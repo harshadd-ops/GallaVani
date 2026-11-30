@@ -28,10 +28,10 @@ function pickVoice(): SpeechSynthesisVoice | null {
 }
 
 if (typeof speechSynthesis !== "undefined") {
-  speechSynthesis.onvoiceschanged = () => {
+  speechSynthesis.addEventListener("voiceschanged", () => {
     cachedVoice = undefined;
     pickVoice();
-  };
+  });
 }
 
 export function ttsVoiceLabel(): string {
@@ -40,6 +40,8 @@ export function ttsVoiceLabel(): string {
 }
 
 let current: HTMLAudioElement | null = null;
+const audioCache = new Map<string, string>();
+const MAX_CACHE = 64;
 
 export function stopSpeaking() {
   if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
@@ -50,16 +52,33 @@ export function stopSpeaking() {
 }
 
 /** Speak; resolves when finished (or after a safety timeout). */
-export async function speak(text: string, opts: { engine: "device" | "sarvam"; muted?: boolean; rate?: number }): Promise<void> {
+export async function speak(text: string, opts: { engine: "device" | "sarvam"; lang?: "hi-IN" | "en-IN"; muted?: boolean; rate?: number }): Promise<void> {
   if (!text || opts.muted) return;
   stopSpeaking();
   if (opts.engine === "sarvam") {
     try {
-      const res = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
-      const j = await res.json();
-      if (res.ok && j.audio) {
+      const lang = opts.lang ?? "hi-IN";
+      const key = `${lang}:${text}`;
+      let b64 = audioCache.get(key);
+      if (!b64) {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ text, lang }),
+        });
+        const j = await res.json();
+        if (res.ok && j.audio) {
+          b64 = String(j.audio);
+          if (audioCache.size >= MAX_CACHE) {
+            const first = audioCache.keys().next().value;
+            if (first) audioCache.delete(first);
+          }
+          audioCache.set(key, b64);
+        }
+      }
+      if (b64) {
         await new Promise<void>((resolve) => {
-          const a = new Audio(`data:audio/wav;base64,${j.audio}`);
+          const a = new Audio(`data:audio/wav;base64,${b64}`);
           current = a;
           a.onended = () => resolve();
           a.onerror = () => resolve();

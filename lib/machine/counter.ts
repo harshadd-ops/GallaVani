@@ -97,7 +97,7 @@ export type MachineEvent =
 
 export type Effect =
   | { type: "say"; parts: SpeechPart[] }
-  | { type: "commit"; event: NewEvent; newCustomer?: { name: string; localityNo?: number }; newItems: CatalogItem[] }
+  | { type: "commit"; draftId: string; event: NewEvent; newCustomer?: { name: string; localityNo?: number }; newItems: CatalogItem[] }
   | { type: "listen" }
   | { type: "privacy"; on: boolean }
   | { type: "beat"; chips: Chip[] };
@@ -130,7 +130,9 @@ export const initialState: MachineState = {
 // ───────────────────────────── helpers ──────────────────────────────────────
 
 let keySeq = 0;
+let draftSeq = 0;
 const nextKey = () => `l${++keySeq}`;
+const nextDraftId = (prefix: string, now: number) => `${prefix}_${now.toString(36)}_${++draftSeq}`;
 
 function custName(ctx: Ctx, id: string | null, withLocality = false): string {
   if (!id) return "";
@@ -284,7 +286,7 @@ function startDraft(ctx: Ctx, p: ParseResult, ev: Extract<MachineEvent, { type: 
   const cash = kind === "PAYMENT" ? p.amountPaise : p.cashPaise;
   const candidates = p.customers.map((c) => c.id);
   return {
-    id: `d_${ctx.now.toString(36)}`,
+    id: nextDraftId("d", ctx.now),
     kind,
     customerId: candidates.length === 1 ? candidates[0] : null,
     candidates,
@@ -359,6 +361,7 @@ function commitEffects(ctx: Ctx, d: Draft): Effect[] {
   };
   effects.push({
     type: "commit",
+    draftId: d.id,
     event,
     newCustomer: !d.customerId && d.newCustomerName ? { name: d.newCustomerName } : undefined,
     newItems,
@@ -393,7 +396,7 @@ export function reduce(state: MachineState, ev: MachineEvent, ctx: Ctx): { state
         return { state: { ...state, mode: "IDLE", said }, effects };
       }
       const d: Draft = {
-        id: `u_${ctx.now.toString(36)}`, kind: "UNDO", customerId: target.customerId, candidates: [], newCustomerName: null,
+        id: nextDraftId("u", ctx.now), kind: "UNDO", customerId: target.customerId, candidates: [], newCustomerName: null,
         lines: [], cashPaise: null, cashResolved: true, undoTargetId: target.id, transcripts: [], corrections: [], edits: 0,
         readbacks: 0, startedAt: ctx.now, source: ev.source, parser: "rules", stt: "none", minConfidence: 1,
       };
@@ -426,7 +429,7 @@ function cancel(state: MachineState, effects: Effect[]): { state: MachineState; 
 function confirm(state: MachineState, ctx: Ctx, effects: Effect[]): { state: MachineState; effects: Effect[] } {
   const d = state.draft!;
   if (d.kind === "UNDO") {
-    effects.push({ type: "commit", event: reversalPlaceholder(d), newItems: [] });
+    effects.push({ type: "commit", draftId: d.id, event: reversalPlaceholder(d), newItems: [] });
     const said = [{ text: "Entry wapas le li." }];
     effects.push({ type: "say", parts: said }, { type: "beat", chips: [{ icon: "↶", text: "Entry wapas", tone: "warn" }] });
     return { state: { ...initialState, mode: "COMMITTED", said, lastCommittedId: state.lastCommittedId }, effects };

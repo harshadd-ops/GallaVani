@@ -62,8 +62,16 @@ describe("event-sourced ledger", () => {
     ];
     const s = dayStats(events, 0);
     expect(s.bills).toBe(2);
-    expect(s.udhaarAddedPaise).toBe(50000);
+    expect(s.udhaarAddedPaise).toBe(45000);
     expect(s.jamaPaise).toBe(7000);
     expect(s.zeroEditRate).toBe(67);
+  });
+  it("reversals cleanly negate mixed credit sale udhaar and cash in day stats", () => {
+    const sale = ev({ kind: "CREDIT_SALE", itemsTotalPaise: 40000, cashPaise: 5000 });
+    const rev = { ...buildReversal([sale], sale.id, "tap"), id: "rev1", createdAt: Date.now() } as LedgerEvent;
+    const s = dayStats([sale, rev], 0);
+    expect(s.bills).toBe(0);
+    expect(s.udhaarAddedPaise).toBe(0);
+    expect(s.jamaPaise).toBe(0);
   });
 });

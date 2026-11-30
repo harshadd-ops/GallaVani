@@ -10,7 +10,7 @@ import { HistoryPanel, KhataPanel, ReceiptDrawer } from "./Side";
 import { CountUp } from "@/components/ui/CountUp";
 import { reducedMotion } from "@/components/ui/Waveform";
 import { formatRupees } from "@/lib/ledger/money";
-import type { LedgerEvent } from "@/lib/ledger/ledger";
+import { isReversed, type LedgerEvent } from "@/lib/ledger/ledger";
 import type { NoiseLevel } from "@/lib/voice/noise";
 
 const fmt = (n: number) => formatRupees(n);
@@ -20,6 +20,7 @@ export default function CounterApp() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [receipt, setReceipt] = useState<LedgerEvent | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const historyCount = api.events.filter((e) => e.kind !== "OPENING").length;
 
   useEffect(() => {
     if (!api.ready || !gridRef.current || reducedMotion()) return;
@@ -30,15 +31,17 @@ export default function CounterApp() {
     return () => ctx.revert();
   }, [api.ready]);
 
-  // auto-offer the receipt after a save (non-blocking)
+  // close receipt drawer if its event was reversed or erased
   useEffect(() => {
-    if (!api.lastSaved) return;
-    setReceipt(null);
-  }, [api.lastSaved]);
+    if (!receipt) return;
+    if (!api.events.some((e) => e.id === receipt.id) || isReversed(api.events, receipt.id)) {
+      setReceipt(null);
+    }
+  }, [api.events, receipt]);
 
   return (
     <div className="min-h-dvh pb-24 max-md:pb-48">
-      <AppBar api={api} />
+      <AppBar api={api} historyCount={historyCount} onOpenHistory={() => setHistoryOpen(true)} />
       <Hero />
       <div id="desk" className="relative">
         <TodayBand api={api} />
@@ -56,7 +59,7 @@ export default function CounterApp() {
         </div>
       </div>
       <Footer />
-      <HistoryPanel api={api} open={historyOpen} setOpen={setHistoryOpen} />
+      <HistoryPanel api={api} open={historyOpen} setOpen={setHistoryOpen} onReceipt={setReceipt} />
       <ReceiptDrawer api={api} ev={receipt} onClose={() => setReceipt(null)} />
     </div>
   );
@@ -70,7 +73,7 @@ function Wordmark() {
   );
 }
 
-function AppBar({ api }: { api: CounterApi }) {
+function AppBar({ api, historyCount, onOpenHistory }: { api: CounterApi; historyCount: number; onOpenHistory: () => void }) {
   const [menu, setMenu] = useState(false);
   const s = api.settings;
   const noiseLabel = ["Off", "Halka", "Bazaar", "Tez"][api.noise];
@@ -80,14 +83,19 @@ function AppBar({ api }: { api: CounterApi }) {
         <Wordmark />
         <span className="hidden rounded-full bg-panel px-2.5 py-1 text-[.75rem] font-medium text-muted lg:inline">Kirana counter ka voice khata</span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <div className="hidden rounded-full bg-lumen-dark p-[3px] md:flex" role="group" aria-label="Bhasha">
+          <div className="flex rounded-full bg-lumen-dark p-[3px]" role="group" aria-label="Bhasha">
             {(["hi-IN", "en-IN"] as const).map((l) => (
               <button key={l} aria-pressed={s.lang === l} onClick={() => api.actions.updateSettings({ lang: l })}
-                className={`rounded-full px-3 py-1 text-[.8125rem] font-medium ${s.lang === l ? "border border-[var(--dark-10)] bg-white" : "text-muted"}`}>
+                className={`rounded-full px-2.5 py-1 text-[.8125rem] font-medium md:px-3 ${s.lang === l ? "border border-[var(--dark-10)] bg-white" : "text-muted"}`}>
                 {l === "hi-IN" ? "हिंदी" : "Hinglish"}
               </button>
             ))}
           </div>
+          {historyCount > 0 && (
+            <button onClick={onOpenHistory} className="btn btn--sm btn--ghost md:hidden" aria-controls="history" title="Pichli entries aur undo dekhein">
+              ◷ Itihaas ({historyCount})
+            </button>
+          )}
           <button role="switch" aria-checked={s.privacy} onClick={() => api.actions.updateSettings({ privacy: !s.privacy })}
             className={`btn btn--sm ${s.privacy ? "btn--fathom" : "btn--ghost"}`} title="Chupke mode: baaki kabhi zor se nahi bola jaata">
             {s.privacy ? "🤫 Chupke: on" : "🔊 Chupke: off"}
@@ -116,9 +124,9 @@ function AppBar({ api }: { api: CounterApi }) {
                   </select>
                 </label>
                 <label className="flex items-center justify-between gap-2">Awaaz engine
-                  <select className="rounded-[.5rem] border-2 border-lumen-dark bg-white px-2 py-1" value={s.ttsEngine} onChange={(e) => api.actions.updateSettings({ ttsEngine: e.target.value as "device" | "sarvam" })}>
+                  <select className="rounded-[.5rem] border-2 border-lumen-dark bg-white px-2 py-1" value={s.ttsEngine === "sarvam" && api.config?.tts.sarvam === "ready" ? "sarvam" : "device"} onChange={(e) => api.actions.updateSettings({ ttsEngine: e.target.value as "device" | "sarvam", ttsExplicit: true })}>
                     <option value="device">Device (free)</option>
-                    <option value="sarvam" disabled={api.config?.tts.sarvam !== "ready"}>Sarvam {api.config?.tts.sarvam !== "ready" ? "(key not set)" : ""}</option>
+                    <option value="sarvam" disabled={api.config?.tts.sarvam !== "ready"}>Sarvam Indian voice {api.config?.tts.sarvam !== "ready" ? "(key not set)" : ""}</option>
                   </select>
                 </label>
                 <div className="flex flex-wrap gap-2 border-t border-[var(--dark-10)] pt-3">

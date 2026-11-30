@@ -63,9 +63,19 @@ export async function resetDemo(): Promise<Snapshot> {
   return loadOrSeed();
 }
 
-export async function appendEvent(e: NewEvent, at = Date.now()): Promise<LedgerEvent> {
+export async function appendEvent(e: NewEvent, at = Date.now(), id?: string): Promise<LedgerEvent> {
+  const d = db();
+  if (id) {
+    return d.transaction("rw", d.events, async () => {
+      const existing = await d.events.get(id);
+      if (existing) return existing;
+      const full: LedgerEvent = { ...e, id, createdAt: at };
+      await d.events.add(full);
+      return full;
+    });
+  }
   const full: LedgerEvent = { ...e, id: newId(), createdAt: at };
-  await db().events.add(full);
+  await d.events.add(full);
   return full;
 }
 

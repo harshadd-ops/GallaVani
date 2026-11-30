@@ -146,7 +146,7 @@ export function dayStats(events: LedgerEvent[], since = startOfDay()): DayStats 
     const sign = e.kind === "REVERSAL" ? -1 : 1;
     // reversal events already carry negated totals, so add them as-is
     if (kind === "CREDIT_SALE") {
-      udhaar += e.itemsTotalPaise;
+      udhaar += e.netDeltaPaise;
       jama += e.cashPaise;
       bills += sign;
     } else if (kind === "PAYMENT") {

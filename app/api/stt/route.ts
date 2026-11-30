@@ -14,6 +14,7 @@ export async function POST(req: Request) {
   form.append("file", new File([audio], `turn.${type.includes("wav") ? "wav" : type.includes("ogg") ? "ogg" : "webm"}`, { type }));
   form.append("model", s.sttModel);
   form.append("language_code", lang === "en-IN" ? "en-IN" : "hi-IN");
+  if (s.sttModel.startsWith("saaras")) form.append("mode", "codemix");
   const t0 = Date.now();
   try {
     const res = await fetchWithTimeout("https://api.sarvam.ai/speech-to-text", { method: "POST", headers: { "api-subscription-key": s.key }, body: form }, 8000);
