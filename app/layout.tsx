@@ -12,6 +12,23 @@ export const metadata: Metadata = {
   title: "GallaVani · Bolke likho, khata pakka",
   description:
     "Voice-first udhaar & cash ledger for Indian kirana counters. Speak one Hinglish sentence and get a checked, itemised entry. Works offline with zero API keys.",
+  icons: {
+    icon: [{ url: "/gallavani-icon.png", type: "image/png", sizes: "512x512" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "GallaVani · Bolke likho, khata pakka",
+    description:
+      "Voice-first udhaar & cash ledger for Indian kirana counters. Speak one Hinglish sentence and get a checked, itemised entry.",
+    images: [{ url: "/gallavani-logo.png", width: 1024, height: 1024, alt: "GallaVani emblem" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "GallaVani · Bolke likho, khata pakka",
+    description:
+      "Voice-first udhaar & cash ledger for Indian kirana counters.",
+    images: ["/gallavani-logo.png"],
+  },
 };
 
 export const viewport: Viewport = {

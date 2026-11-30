@@ -7,6 +7,7 @@ import { BoloScreen } from "./BoloScreen";
 import { KhataScreen } from "./KhataScreen";
 import { AajScreen } from "./AajScreen";
 import { AurScreen } from "./AurScreen";
+import { GallaVaniMark } from "@/components/ui/GallaVaniLogo";
 import { Waveform } from "@/components/ui/Waveform";
 import { burstTracker, QUIET_MS } from "@/lib/voice/burst";
 import { balanceOf, isReversed, type LedgerEvent } from "@/lib/ledger/ledger";
@@ -404,7 +405,7 @@ function ProfileSheet({ open, onClose }: { open: boolean; onClose: () => void })
 function WelcomeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { api } = useApp();
   return (
-    <Sheet open={open} onClose={onClose} title={<>Namaste! Main <em>GallaVani</em></>} label="Parichay">
+    <Sheet open={open} onClose={onClose} title={<span className="inline-flex items-center gap-2.5"><GallaVaniMark size={30} /><span>Namaste! Main <em>GallaVani</em></span></span>} label="Parichay">
       <p className="text-[1.0625rem] leading-snug">Aapke counter ka <b>voice khata</b>. Bill boliye, main likh dungi.</p>
       <ol className="mt-3 space-y-2 text-[1rem]">
         <li className="flex gap-2.5"><span className="mono grid size-7 shrink-0 place-items-center rounded-full bg-vast text-lumen">1</span>Mic dabaiye, poora bill ek baar mein boliye</li>

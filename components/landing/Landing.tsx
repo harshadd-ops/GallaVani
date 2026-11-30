@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useApp } from "@/components/app/context";
+import { GallaVaniLockup } from "@/components/ui/GallaVaniLogo";
 import { Waveform } from "@/components/ui/Waveform";
 
 const S = {
@@ -63,7 +64,9 @@ function Nav() {
   return (
     <header className="sticky top-3 z-30 px-[max(1.5rem,4vw)]">
       <nav aria-label="Main" className="flex items-center gap-5 rounded-[var(--r-nav)] border-2 border-lumen-dark bg-lumen py-2 pr-2 pl-4">
-        <a href="#top" className="font-serif text-[1.6rem] leading-none tracking-[-0.03em]">Galla<em>Vani</em></a>
+        <a href="#top" className="group inline-flex items-center rounded-[var(--r-btn)] py-0.5 focus-visible:outline-offset-4" aria-label="GallaVani home">
+          <GallaVaniLockup markSize={32} />
+        </a>
         <div className="ml-auto flex items-center gap-5 text-[.9375rem] font-medium max-xl:hidden">
           <a className="ulink" href="#how">How it works</a>
           <a className="ulink" href="#try">Try it</a>
