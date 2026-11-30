@@ -1,23 +1,36 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./context";
 import { ScreenTitle } from "./ui";
 import { EventRow } from "./KhataScreen";
-import { startOfDay } from "@/lib/ledger/ledger";
+import { dayStats, startOfDay } from "@/lib/ledger/ledger";
 import { formatRupees } from "@/lib/ledger/money";
-import { UndoIcon } from "./icons";
+import { downloadTextFile, localDateStamp, todayHisaabText } from "@/lib/ledger/receipt";
+import { DownloadIcon, UndoIcon } from "./icons";
 
 export function AajScreen() {
   const { api } = useApp();
-  const s = api.stats;
   const priv = api.settings.privacy;
   const sod = startOfDay();
+  const s = useMemo(() => dayStats(api.events, sod), [api.events, sod]);
   const list = useMemo(() => [...api.events].reverse().filter((e) => e.kind !== "OPENING"), [api.events]);
   const today = list.filter((e) => e.createdAt >= sod);
   const older = list.filter((e) => e.createdAt < sod);
   const z = s.zeroEditRate;
   const dateLabel = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
+  const [downloaded, setDownloaded] = useState(false);
+  const dlTimer = useRef<number | null>(null);
+
+  useEffect(() => () => { if (dlTimer.current) window.clearTimeout(dlTimer.current); }, []);
+
+  const downloadHisaab = () => {
+    const content = todayHisaabText(api.events, api.customers, s, api.settings.owner, sod);
+    downloadTextFile(`gallavani-aaj-hisaab-${localDateStamp()}.txt`, content);
+    setDownloaded(true);
+    if (dlTimer.current) window.clearTimeout(dlTimer.current);
+    dlTimer.current = window.setTimeout(() => setDownloaded(false), 2000);
+  };
 
   return (
     <div className="pb-6">
@@ -30,6 +43,10 @@ export function AajScreen() {
           <Tile k="Bill" v={String(s.bills)} />
           <Tile k="Nagad bikri" v={formatRupees(s.cashSalesPaise)} priv={priv} />
         </div>
+        <button onClick={downloadHisaab} className="btn btn--sm btn--ghost mt-2 w-full bg-white">
+          <DownloadIcon size={16} /> {downloaded ? "Aaj ka hisaab download ho gaya ✓" : "Download aaj ka hisaab"}
+        </button>
+        <span className="sr-only" aria-live="polite">{downloaded ? "Aaj ka hisaab download ho gaya" : ""}</span>
         <div className="mt-2 rounded-[1.25rem] bg-panel px-4 py-3">
           <div className="flex items-baseline justify-between">
             <p className="eyebrow">Pehli baar mein sahi (zero-edit)</p>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatQty, formatRupees, lineAmountPaise } from "@/lib/ledger/money";
 import { balanceOf, buildReversal, dayStats, lastReversible, LedgerError, netDeltaFor, type LedgerEvent, type NewEvent } from "@/lib/ledger/ledger";
+import { receiptText, todayHisaabText } from "@/lib/ledger/receipt";
 
 describe("integer money", () => {
   it("prices fractional quantities in integer paise with half-up rounding", () => {
@@ -73,5 +74,38 @@ describe("event-sourced ledger", () => {
     expect(s.bills).toBe(0);
     expect(s.udhaarAddedPaise).toBe(0);
     expect(s.jamaPaise).toBe(0);
+  });
+  it("formats today's hisaab text with shop profile and active entries only", () => {
+    const now = Date.now();
+    const opening = ev({ kind: "OPENING", itemsTotalPaise: 42000 }, now);
+    const sale = ev({ kind: "CREDIT_SALE", itemsTotalPaise: 40000, cashPaise: 5000 }, now);
+    const revTarget = ev({ kind: "PAYMENT", cashPaise: 10000 }, now);
+    const rev = { ...buildReversal([revTarget], revTarget.id, "tap"), id: "rev_h", createdAt: now } as LedgerEvent;
+    const events = [opening, sale, revTarget, rev];
+    const txt = todayHisaabText(
+      events,
+      [{ id: "c1", name: "Ramesh Sharma", locality: "Gali 2", aliases: ["ramesh"], waOptIn: true }],
+      dayStats(events, 0),
+      { shopName: "Sharma Kirana", ownerName: "Rajesh Sharma", phone: "+91 98201 44120", address: "Gali 2" },
+      0,
+    );
+    expect(txt).toContain("Sharma Kirana — Aaj ka Hisaab");
+    expect(txt).toContain("Maalik: Rajesh Sharma");
+    expect(txt).toContain("Udhaar diya : ₹350");
+    expect(txt).toContain("Ramesh Sharma (Gali 2)");
+    expect(txt).toContain("AAJ KI ENTRIES (1):");
+  });
+  it("formats payment receipt without duplicate jama lines and includes shop profile + UPI", () => {
+    const pay = ev({ kind: "PAYMENT", cashPaise: 10000 });
+    const txt = receiptText(
+      pay,
+      { id: "c1", name: "Sunita Devi", locality: "Gali 1", aliases: ["sunita"], waOptIn: true },
+      8000,
+      { shopName: "Sharma Kirana", upiId: "sharma@upi" },
+    );
+    expect(txt).toContain("*Sharma Kirana*");
+    expect(txt).toContain("Jama mila: ₹100");
+    expect(txt).not.toContain("Jama (nagad):");
+    expect(txt).toContain("UPI: sharma@upi");
   });
 });

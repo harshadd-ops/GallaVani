@@ -9,6 +9,7 @@ import { XIcon } from "./icons";
 export interface PhoneUi {
   openReceipt: (e: LedgerEvent) => void;
   openCustomer: (id: string | null) => void;
+  openProfile: () => void;
   customerId: string | null;
   sub: "items" | "about" | null;
   setSub: (s: "items" | "about" | null) => void;
@@ -75,7 +76,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
 }
 
 export function Avatar({ name, tone = "panel" }: { name: string; tone?: "panel" | "dark" }) {
-  const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const initials = name.trim().split(/\s+/).filter(Boolean).map((w) => [...w][0] ?? "").slice(0, 2).join("").toUpperCase() || "GV";
   return (
     <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full font-serif text-[1.25rem] ${tone === "dark" ? "bg-vast text-lumen" : "bg-panel"}`}>{initials}</span>
   );

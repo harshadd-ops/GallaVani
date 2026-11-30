@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useApp } from "./context";
-import { ScreenTitle, Segmented, Sheet, Toggle, field, usePhone } from "./ui";
+import { Avatar, ScreenTitle, Segmented, Sheet, Toggle, field, usePhone } from "./ui";
 import type { CatalogItem, Unit } from "@/lib/types";
 import { formatRupees } from "@/lib/ledger/money";
 import { ttsVoiceLabel } from "@/lib/voice/tts";
@@ -23,12 +23,23 @@ function Settings() {
   const { api, ui } = useApp();
   const phone = usePhone();
   const s = api.settings;
+  const o = s.owner;
   const c = api.config;
   const [confirmReset, setConfirmReset] = useState(false);
   return (
     <div className="space-y-5 px-4 pb-8">
       <ScreenTitle eyebrow="Settings · सेटिंग" title={<>Aur</>} />
-      <div className="-mt-3 space-y-2">
+      <button onClick={phone.openProfile}
+        className="-mt-2 flex w-full items-center gap-3 rounded-[1.25rem] border-2 border-lumen-dark bg-white px-4 py-3.5 text-left transition-colors hover:border-vast">
+        <Avatar name={o.ownerName || o.shopName || "GV"} tone="dark" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[1.0625rem] font-semibold leading-tight">{o.shopName}</span>
+          <span className="mt-0.5 block truncate text-[.8125rem] text-muted">{o.ownerName}{o.phone ? ` · ${o.phone}` : ""}</span>
+          {(o.address || o.upiId) && <span className="block truncate text-[.75rem] text-muted">{[o.address, o.upiId ? `UPI: ${o.upiId}` : ""].filter(Boolean).join(" · ")}</span>}
+        </span>
+        <span className="flex shrink-0 items-center gap-1 text-[.8125rem] font-semibold text-muted">Edit <ChevronRight size={16} /></span>
+      </button>
+      <div className="space-y-2">
         <Toggle on={s.privacy} onChange={(v) => api.actions.updateSettings({ privacy: v })} icon={<EyeOffIcon size={20} />} label="Chupke mode"
           hint="Baaki ki raqam zor se nahi boli jaati, screen pe dhundhli rehti hai. Bolke bhi: “chupke mode chalu”." />
         <Toggle on={s.handsFree} onChange={(v) => api.actions.updateSettings({ handsFree: v })} icon={<MicIcon size={20} />} label="Hands-free"

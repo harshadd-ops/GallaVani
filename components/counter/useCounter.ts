@@ -20,6 +20,22 @@ export interface Config {
   tts: { sarvam: "ready" | "not set"; model?: string | null; speaker?: string | null; lang?: string | null };
 }
 
+export interface OwnerProfile {
+  shopName: string;
+  ownerName: string;
+  phone: string;
+  address: string;
+  upiId?: string;
+}
+
+export const DEFAULT_OWNER: OwnerProfile = {
+  shopName: "GallaVani Kirana",
+  ownerName: "Rajesh Sharma",
+  phone: "+91 98201 44120",
+  address: "Main Bazaar, Gali 2",
+  upiId: "",
+};
+
 export interface Settings {
   privacy: boolean;
   lang: "hi-IN" | "en-IN";
@@ -28,9 +44,18 @@ export interface Settings {
   ttsExplicit?: boolean;
   muted: boolean;
   handsFree: boolean;
+  owner: OwnerProfile;
 }
 
-const DEFAULT_SETTINGS: Settings = { privacy: false, lang: "hi-IN", sttEngine: "webspeech", ttsEngine: "sarvam", muted: false, handsFree: true };
+const DEFAULT_SETTINGS: Settings = {
+  privacy: false,
+  lang: "hi-IN",
+  sttEngine: "webspeech",
+  ttsEngine: "sarvam",
+  muted: false,
+  handsFree: true,
+  owner: DEFAULT_OWNER,
+};
 
 export interface Beat {
   id: number;
@@ -77,6 +102,7 @@ export function useCounter() {
   const lastSourceRef = useRef<InputSource>("typed");
   const beatSeq = useRef(0);
   const tourAbort = useRef(false);
+  const settingsHydrated = useRef(false);
   const reversingIds = useRef(new Set<string>());
   const committedDrafts = useRef(new Set<string>());
   const transcriptSeq = useRef(0);
@@ -96,11 +122,24 @@ export function useCounter() {
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<Settings>;
         savedTtsExplicit = Boolean(parsed.ttsExplicit);
-        setSettings({ ...DEFAULT_SETTINGS, ...parsed });
+        const rawOwner: Partial<OwnerProfile> = parsed.owner && typeof parsed.owner === "object" ? parsed.owner : {};
+        const cleanStr = (v: unknown, fallback: string) => (typeof v === "string" ? v : fallback);
+        setSettings({
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          owner: {
+            shopName: cleanStr(rawOwner.shopName, DEFAULT_OWNER.shopName),
+            ownerName: cleanStr(rawOwner.ownerName, DEFAULT_OWNER.ownerName),
+            phone: cleanStr(rawOwner.phone, DEFAULT_OWNER.phone),
+            address: cleanStr(rawOwner.address, DEFAULT_OWNER.address),
+            upiId: cleanStr(rawOwner.upiId, DEFAULT_OWNER.upiId ?? ""),
+          },
+        });
       }
     } catch {
       /* ignore */
     }
+    settingsHydrated.current = true;
     store
       .loadOrSeed()
       .then((s) => {
@@ -132,6 +171,7 @@ export function useCounter() {
   }, []);
 
   useEffect(() => {
+    if (!settingsHydrated.current) return;
     try {
       localStorage.setItem("gv.settings", JSON.stringify(settings));
     } catch {
@@ -139,7 +179,15 @@ export function useCounter() {
     }
   }, [settings]);
 
-  const updateSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);
+  const updateSettings = useCallback(
+    (patch: Partial<Omit<Settings, "owner">> & { owner?: Partial<OwnerProfile> }) =>
+      setSettings((s) => ({
+        ...s,
+        ...patch,
+        owner: patch.owner ? { ...s.owner, ...patch.owner } : s.owner,
+      })),
+    [],
+  );
 
   // ── listening ───────────────────────────────────────────────────────────────
   const stopListening = useCallback(() => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useApp, type Tab } from "./context";
-import { PhoneCtx, Sheet, rs, usePhone } from "./ui";
+import { Avatar, PhoneCtx, Sheet, field, rs, usePhone } from "./ui";
 import { BoloScreen } from "./BoloScreen";
 import { KhataScreen } from "./KhataScreen";
 import { AajScreen } from "./AajScreen";
@@ -10,8 +10,8 @@ import { AurScreen } from "./AurScreen";
 import { Waveform } from "@/components/ui/Waveform";
 import { burstTracker, QUIET_MS } from "@/lib/voice/burst";
 import { balanceOf, isReversed, type LedgerEvent } from "@/lib/ledger/ledger";
-import { receiptText, waLink } from "@/lib/ledger/receipt";
-import { BookIcon, CheckIcon, ClockIcon, CounterIcon, EyeIcon, EyeOffIcon, KeyboardIcon, MenuIcon, MicIcon, PlayIcon, SendIcon, StopIcon, WhatsAppIcon, XIcon } from "./icons";
+import { downloadTextFile, localDateStamp, receiptText, waLink } from "@/lib/ledger/receipt";
+import { BookIcon, CheckIcon, ClockIcon, CounterIcon, DownloadIcon, EyeIcon, EyeOffIcon, KeyboardIcon, MenuIcon, MicIcon, PlayIcon, SendIcon, StopIcon, WhatsAppIcon, XIcon } from "./icons";
 
 const TABS: Array<{ id: Tab; label: string; hi: string; icon: (p: { size?: number }) => React.ReactNode }> = [
   { id: "bolo", label: "Bolo", hi: "बोलो", icon: CounterIcon },
@@ -27,6 +27,7 @@ export function PhoneApp() {
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [sub, setSub] = useState<"items" | "about" | null>(null);
   const [welcome, setWelcome] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
   // first-run welcome on real phones (desktop has the landing page beside the phone)
@@ -58,11 +59,20 @@ export function PhoneApp() {
   useEffect(() => { scroller.current?.scrollTo({ top: 0, behavior: "smooth" }); }, [draftId, savedId]);
 
   // desktop keys: hold Space to talk, Esc cancels, Ctrl+Z asks to undo the last entry
+  const sheetOpen = profileOpen || !!receipt || welcome;
   useEffect(() => {
     let spaceDown = false;
     const editable = (el: Element | null) => !!el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.tagName === "SELECT" || (el as HTMLElement).isContentEditable);
     const down = (e: KeyboardEvent) => {
       if (e.key === "Tab") document.documentElement.dataset.input = "keyboard";
+      if (sheetOpen) {
+        if (e.key === "Escape") {
+          setProfileOpen(false);
+          setReceipt(null);
+          if (welcome) closeWelcome();
+        }
+        return;
+      }
       if (e.code === "Space" && !editable(document.activeElement) && !(document.activeElement instanceof HTMLButtonElement) && !e.repeat) {
         e.preventDefault();
         spaceDown = true;
@@ -88,11 +98,12 @@ export function PhoneApp() {
       window.removeEventListener("keyup", up);
       window.removeEventListener("pointerdown", ptr, true);
     };
-  }, [api.actions, api.machine.draft, ui]);
+  }, [api.actions, api.machine.draft, sheetOpen, ui, welcome]);
 
   const phoneUi = {
     openReceipt: setReceipt,
     openCustomer: (id: string | null) => { setCustomerId(id); if (id) ui.setTab("khata"); },
+    openProfile: () => setProfileOpen(true),
     customerId,
     sub,
     setSub,
@@ -113,6 +124,7 @@ export function PhoneApp() {
         <BottomNav />
         <Toast />
         <ReceiptSheet ev={receipt} onClose={() => setReceipt(null)} />
+        <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />
         <WelcomeSheet open={welcome} onClose={closeWelcome} />
       </div>
     </PhoneCtx.Provider>
@@ -121,19 +133,28 @@ export function PhoneApp() {
 
 function TopBar() {
   const { api } = useApp();
+  const phone = usePhone();
   const s = api.settings;
+  const owner = s.owner;
+  const initials = (owner.ownerName || owner.shopName || "GV").trim().split(/\s+/).filter(Boolean).map((w) => [...w][0] ?? "").slice(0, 2).join("").toUpperCase() || "GV";
   const status = api.mic === "listening" ? "Sun rahi hoon" : api.speaking ? "Bol rahi hai" : api.touring ? "Tour chal raha hai" : "Taiyaar";
   return (
-    <header className="flex items-center gap-2 px-4 pt-[max(.75rem,env(safe-area-inset-top))] pb-2 lg:pt-8">
+    <header className="flex items-center gap-2.5 px-4 pt-[max(.75rem,env(safe-area-inset-top))] pb-2 lg:pt-8">
+      <button onClick={phone.openProfile} aria-label={`Profile: ${owner.ownerName}, ${owner.shopName}`} title={`${owner.ownerName} · ${owner.shopName}`}
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-vast font-serif text-[.9375rem] text-lumen">
+        {initials}
+      </button>
       <div className="min-w-0 flex-1">
-        <div className="font-serif text-[1.375rem] leading-none tracking-[-0.03em]">Galla<em>Vani</em> <span className="font-sans text-[.8125rem] tracking-normal text-muted">Kirana</span></div>
+        <div className="truncate font-serif text-[1.25rem] leading-none tracking-[-0.03em]">
+          Galla<em>Vani</em> <span className="font-sans text-[.75rem] tracking-normal text-muted">· {owner.shopName}</span>
+        </div>
         <div className="mt-1 flex items-center gap-1.5 text-[.75rem] text-muted" aria-live="polite">
           <span className={`size-2 rounded-full ${api.mic === "listening" ? "animate-pulse bg-flare" : api.speaking ? "bg-fathom" : "bg-[var(--success-fg)]"}`} />
           {status} · offline-ready
         </div>
       </div>
       <button role="switch" aria-checked={s.privacy} onClick={() => api.actions.updateSettings({ privacy: !s.privacy })}
-        className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[.8125rem] font-semibold ${s.privacy ? "border-fathom bg-fathom text-lumen" : "border-lumen-dark"}`}
+        className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[.8125rem] font-semibold ${s.privacy ? "border-fathom bg-fathom text-lumen" : "border-lumen-dark"}`}
         title="Chupke mode: baaki zor se nahi bola jaata">
         {s.privacy ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />} Chupke
       </button>
@@ -265,9 +286,41 @@ function Toast() {
 function ReceiptSheet({ ev, onClose }: { ev: LedgerEvent | null; onClose: () => void }) {
   const { api } = useApp();
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const copyTimer = useRef<number | null>(null);
+  const saveTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    setCopied(false);
+    setSaved(false);
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+  }, [ev?.id]);
+
+  useEffect(() => () => {
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+  }, []);
+
   const c = ev ? api.customers.find((x) => x.id === ev.customerId) : undefined;
-  const text = ev ? receiptText(ev, c, c ? balanceOf(api.events, c.id) : 0) : "";
+  const text = ev ? receiptText(ev, c, c ? balanceOf(api.events, c.id) : 0, api.settings.owner) : "";
   const blocked = !!c && !c.waOptIn;
+  const downloadReceipt = () => {
+    if (!ev) return;
+    const slug = (c?.name ?? "nagad").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "bill";
+    const day = localDateStamp(ev.createdAt);
+    const shortId = ev.id.slice(-4).replace(/[^a-z0-9]/gi, "");
+    downloadTextFile(`parchi-${slug}-${day}${shortId ? `-${shortId}` : ""}.txt`, text);
+    setSaved(true);
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => setSaved(false), 2000);
+  };
+  const copyReceipt = () => {
+    void navigator.clipboard?.writeText(text);
+    setCopied(true);
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
+  };
   return (
     <Sheet open={!!ev} onClose={onClose} title={<>{c ? c.name.split(" ")[0] : "Nagad"} <em>ki parchi</em></>} label="Parchi">
       <pre className="max-h-[16rem] overflow-auto rounded-[1rem] border-2 border-lumen-dark bg-white p-4 font-sans text-[.875rem] leading-relaxed whitespace-pre-wrap">{text}</pre>
@@ -277,11 +330,73 @@ function ReceiptSheet({ ev, onClose }: { ev: LedgerEvent | null; onClose: () => 
           <button className="btn btn--xs mt-2" onClick={() => c && void api.actions.toggleWa(c)}>Grahak ne haan bola: anumati chalu karein</button>
         </div>
       )}
-      <div className="mt-3 grid grid-cols-[1.5fr_1fr] gap-2">
-        <a className={`btn btn--glow ${blocked ? "pointer-events-none opacity-50" : ""}`} aria-disabled={blocked} href={waLink(c?.phone, text)} target="_blank" rel="noreferrer"><WhatsAppIcon size={18} /> WhatsApp</a>
-        <button className="btn btn--ghost" onClick={() => { void navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? "Copied ✓" : "Copy"}</button>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <a className={`btn btn--glow !px-3 ${blocked ? "pointer-events-none opacity-50" : ""}`} aria-disabled={blocked} tabIndex={blocked ? -1 : undefined} href={blocked ? undefined : waLink(c?.phone, text)} target="_blank" rel="noreferrer"><WhatsAppIcon size={18} /> WhatsApp</a>
+        <button className="btn btn--ghost !px-3" onClick={downloadReceipt}><DownloadIcon size={16} /> {saved ? "Saved ✓" : "Download"}</button>
       </div>
-      <p className="mt-2 text-[.75rem] text-muted">Free wa.me link se jaata hai: koi per-message charge nahi. {ev && c && <>Abhi baaki: <span className="money">{rs(balanceOf(api.events, c.id))}</span></>}</p>
+      <button className="btn btn--sm btn--ghost mt-2 w-full" onClick={copyReceipt}>{copied ? "Copied ✓" : "Text copy karein"}</button>
+      <p className="mt-2 text-[.75rem] text-muted" aria-live="polite">
+        {saved ? "Parchi download ho gayi. " : copied ? "Parchi copy ho gayi. " : ""}
+        Free wa.me link se jaata hai: koi per-message charge nahi. {ev && c && <>Abhi baaki: <span className="money">{rs(balanceOf(api.events, c.id))}</span></>}
+      </p>
+    </Sheet>
+  );
+}
+
+function ProfileSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { api } = useApp();
+  const o = api.settings.owner;
+  const [shopName, setShopName] = useState(o.shopName);
+  const [ownerName, setOwnerName] = useState(o.ownerName);
+  const [phone, setPhone] = useState(o.phone);
+  const [address, setAddress] = useState(o.address);
+  const [upiId, setUpiId] = useState(o.upiId ?? "");
+
+  useEffect(() => {
+    if (open) {
+      setShopName(o.shopName);
+      setOwnerName(o.ownerName);
+      setPhone(o.phone);
+      setAddress(o.address);
+      setUpiId(o.upiId ?? "");
+    }
+  }, [open, o]);
+
+  const valid = shopName.trim().length > 0 && ownerName.trim().length > 0;
+  const save = () => {
+    if (!valid) return;
+    api.actions.updateSettings({
+      owner: {
+        shopName: shopName.trim(),
+        ownerName: ownerName.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        upiId: upiId.trim(),
+      },
+    });
+    onClose();
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title={<>Dukaan <em>profile</em></>} label="Dukaan aur maalik profile">
+      <div className="mb-2.5 flex items-center gap-3 rounded-[1rem] bg-panel px-3 py-2.5">
+        <Avatar name={ownerName || shopName || "GV"} tone="dark" />
+        <div className="min-w-0">
+          <p className="truncate font-semibold leading-tight">{shopName || "Dukaan ka naam"}</p>
+          <p className="truncate text-[.8125rem] text-muted">{ownerName || "Maalik ka naam"}{address ? ` · ${address}` : ""}</p>
+        </div>
+      </div>
+      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <label className="block"><span className="mb-0.5 block text-[.8125rem] font-semibold">Dukaan ka naam</span><input className={`${field} !py-2`} value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="jaise Sharma Kirana Store" required /></label>
+        <label className="block"><span className="mb-0.5 block text-[.8125rem] font-semibold">Maalik ka naam</span><input className={`${field} !py-2`} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="jaise Rajesh Sharma" required /></label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block"><span className="mb-0.5 block text-[.8125rem] font-semibold">Mobile</span><input className={`${field} !py-2 !text-[.9375rem]`} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.slice(0, 18))} placeholder="+91 98201..." /></label>
+          <label className="block"><span className="mb-0.5 block text-[.8125rem] font-semibold">UPI ID</span><input className={`${field} !py-2 !text-[.9375rem]`} value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="shop@upi" /></label>
+        </div>
+        <label className="block"><span className="mb-0.5 block text-[.8125rem] font-semibold">Bazaar / pata</span><input className={`${field} !py-2`} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="jaise Main Bazaar, Gali 2" /></label>
+        <button className="btn btn--primary mt-1 w-full" disabled={!valid}>Profile save karein</button>
+      </form>
+      <p className="mt-2 text-[.75rem] text-muted">Dukaan ka naam har WhatsApp parchi aur aaj ke hisaab mein dikhta hai.</p>
     </Sheet>
   );
 }
