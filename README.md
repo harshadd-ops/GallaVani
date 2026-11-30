@@ -25,6 +25,10 @@ mid-sentence, a question only about the part it's unsure of, a read-back, and on
 [![Vitest](https://img.shields.io/badge/Vitest-94_tests-6e9f18?logo=vitest&logoColor=white)](tests)
 [![Docker](https://img.shields.io/badge/Docker-zero--key_boot-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
 
+<br/>
+
+<a href="https://gallavani.duckdns.org"><img src="docs/assets/hero.png" alt="GallaVani: landing page with the live phone app pinned on the right, mid-bill" width="100%"/></a>
+
 </div>
 
 ---
@@ -38,12 +42,16 @@ mid-sentence, a question only about the part it's unsure of, a read-back, and on
 > written to [`eval/REPORT.md`](eval/REPORT.md). The same harness runs live in the app at
 > [`/eval`](https://gallavani.duckdns.org/eval). Nothing is hand-typed.
 
+> **Note on screenshots.** Every image in this README is a real capture of the live app at
+> [gallavani.duckdns.org](https://gallavani.duckdns.org), driven through its own sample sentences.
+> Nothing is mocked.
+
 ---
 
 ## Table of contents
 
 - [Overview](#overview) · [Why this is different](#why-this-is-different) · [The hero flow](#the-hero-flow)
-- [Product walkthrough](#product-walkthrough) · [Try it without a mic](#try-it-without-a-mic)
+- [Product walkthrough](#product-walkthrough) · [Visual gallery](#visual-gallery) · [Try it without a mic](#try-it-without-a-mic)
 - [System architecture](#system-architecture) · [Repository structure](#repository-structure) · [The voice pipeline](#the-voice-pipeline)
 - [Algorithms](#algorithms) · [Measured, not claimed](#measured-not-claimed)
 - [Technology stack](#technology-stack) · [Quick start](#quick-start) · [Commands](#commands) · [Optional keys](#optional-keys)
@@ -87,6 +95,12 @@ costs **₹0 per shop per month** and works offline with **zero API keys**.
 
 ## The hero flow
 
+One sentence, one question, one *"haan"*. Left to right: the idle counter, the duplicate-customer
+question (note the **1 L → 2 L** correction struck through on the bill), the read-back with
+cash and udhaar split, and the saved entry with WhatsApp parchi and undo.
+
+![Hero flow: speak, disambiguate, confirm, saved](docs/assets/hero-flow.png)
+
 ```mermaid
 sequenceDiagram
     participant S as Shopkeeper
@@ -111,7 +125,11 @@ On a laptop, the site is a short landing page with the **real phone app pinned o
 stays in view while you scroll, and every "Try it" card on the page drives the live app. On a phone
 the same URL opens the app full screen. The app has four tabs.
 
+![The four tabs: Khata, customer page, Aaj, Aur](docs/assets/tabs.png)
+
 ### 1. Bolo · speak a bill
+
+<img src="docs/assets/bolo.png" alt="Bolo tab asking which Ramesh Sharma" width="250" align="right"/>
 
 The big mic, the live transcript, and the bill card. Corrections render as a red strike and the new
 value; uncertain slots are highlighted and asked about one at a time; the read-back is followed by
@@ -121,7 +139,11 @@ value; uncertain slots are highlighted and asked about one at a time; the read-b
   [`PhoneApp.tsx`](components/app/PhoneApp.tsx) (dock, mic, Likho box, keyboard shortcuts:
   hold `Space` to talk, `Esc` to cancel, `Ctrl+Z` to undo).
 
+<br clear="right"/>
+
 ### 2. Khata · customers and balances
+
+<img src="docs/assets/khata.png" alt="Customer page with balance, payment and WhatsApp opt-in" width="250" align="right"/>
 
 Total baaki, search, add a customer (name, gali, WhatsApp number), and a per-customer page with
 balance, *Jama likho* (payment), last parchi, WhatsApp opt-in, full history, downloadable receipts,
@@ -130,14 +152,22 @@ and DPDP erase (*mitayein*) with confirmation.
 - **Implementation:** [`KhataScreen.tsx`](components/app/KhataScreen.tsx),
   receipts in [`lib/ledger/receipt.ts`](lib/ledger/receipt.ts).
 
+<br clear="right"/>
+
 ### 3. Aaj · today's hisaab
+
+<img src="docs/assets/aaj.png" alt="Aaj tab with today's udhaar, nagad, zero-edit meter and entries" width="250" align="right"/>
 
 Udhaar, nagad, bill count and cash sales for the day, the zero-edit meter, every entry with its
 reversal, and **Download aaj ka hisaab**.
 
 - **Implementation:** [`AajScreen.tsx`](components/app/AajScreen.tsx).
 
+<br clear="right"/>
+
 ### 4. Aur · settings and tools
+
+<img src="docs/assets/aur.png" alt="Aur tab with shop profile, Chupke, hands-free, language and Shor test" width="250" align="right"/>
 
 Owner & shop profile, Chupke, hands-free, mute, language, **Shor test** (plays generated bazaar
 noise while you talk), items & prices (add or edit SKUs), engine selection with live status, the
@@ -145,13 +175,28 @@ noise while you talk), items & prices (add or edit SKUs), engine selection with 
 
 - **Implementation:** [`AurScreen.tsx`](components/app/AurScreen.tsx).
 
+<br clear="right"/>
+
 ### Landing page
 
 Problem, how it works, nine sentence cards that run in the live phone, trust, measured results,
 the engine status (read live from `/api/config`), and a judge-oriented summary.
 
+![Landing page with the phone app pinned on the right](docs/assets/landing.png)
+
 - **Implementation:** [`Landing.tsx`](components/landing/Landing.tsx),
   [`Shell.tsx`](components/app/Shell.tsx) (one engine instance shared by page and phone).
+
+---
+
+## Visual gallery
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/assets/bolo.png" width="230"/> | <img src="docs/assets/chupke.png" width="230"/> | <img src="docs/assets/khata.png" width="230"/> |
+| **Slot-level question** · only the unclear customer is asked | **Balance lookup** · ₹420 shown on screen (spoken only when Chupke is off) | **Customer khata** · balance, payment, WhatsApp opt-in, history |
+| <img src="docs/assets/aaj.png" width="230"/> | <img src="docs/assets/aur.png" width="230"/> | <img src="docs/assets/eval.png" width="230"/> |
+| **Aaj ka hisaab** · day totals, zero-edit meter, reversible entries | **Aur** · profile, Chupke, hands-free, language, Shor test | **`/eval`** · the eval harness running live in the browser |
 
 ---
 
@@ -244,7 +289,9 @@ GallaVani/
 ├── tests/                      # Vitest: corpus gate · ledger · machine · numbers · translit
 ├── scripts/                    # parse-cli · zero-key Docker smoke test
 ├── public/                     # icons · logo · robots.txt · sitemap.xml · llms.txt
-├── docs/design-system.md       # design tokens and component rules
+├── docs/
+│   ├── design-system.md        # design tokens and component rules
+│   └── assets/                 # README screenshots (captured from the live app)
 ├── deck/                       # pitch deck source (HTML) → PDF + PPTX builders
 ├── demo/                       # demo video script
 ├── deploy/                     # nginx site + VM deploy script
@@ -319,6 +366,8 @@ after a 600 ms quiet period.
 ## Measured, not claimed
 
 `npm run eval` writes [`eval/REPORT.md`](eval/REPORT.md); the same harness runs at `/eval`.
+
+![The /eval page: corpus, bill-exact, held-out, safe-failure, parser p95, noise robustness](docs/assets/eval.png)
 
 | Metric | Result |
 |---|---|
