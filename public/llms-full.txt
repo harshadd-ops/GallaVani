@@ -1,0 +1,131 @@
+# GallaVani — Complete Technical, Architecture & Evaluation Reference (`llms-full.txt`)
+
+> **One-Line Summary:** GallaVani (*"Bolke likho, khata pakka"*) is a voice-first udhaar (credit) and cash ledger for Indian kirana counters built for the Scaler × Wispr Flow **"India Runs on Voice"** Hackathon 2026 (**Track 04: Small Business**). A shopkeeper speaks a multi-item bill in one Hindi or Hinglish breath; GallaVani resolves mid-sentence self-corrections, asks only about ambiguous slots, reads the bill back (respecting Chupke privacy mode), and commits an integer-paise event to an offline-first IndexedDB ledger with one-step reversal undo and zero API keys required.
+
+---
+
+## 1. Track 04 (Small Business) Problem & Solution Alignment
+
+| Kirana Counter Reality | How GallaVani Solves It |
+|---|---|
+| **Hands covered in atta/oil, 4 customers waiting, 70–80 dB bazaar noise:** Typing a 3-item udhaar entry into Khatabook or OkCredit takes ~45 seconds and ~14 taps, causing merchants to skip entries and lose ₹3,500–₹8,000/month. | **Single-breath Hinglish bill capture:** One spoken sentence captures customer, multiple items, Indian fractions (*pau, aadha, sawa, dedh, dhai, saadhe*), cash part-payment, and balance update in ~6 seconds. |
+| **Natural speech has mid-sentence self-corrections:** Shopkeepers change quantities or items while speaking (*"ek litre tel — nahi, do litre tel"*). | **Deterministic repair-marker grammar:** Markers (*nahi, nahin, matlab, sorry, galat, balki, change karo, I mean*) overwrite the preceding compatible item or quantity in place and render a visual red strikethrough → green corrected diff chip (`1L → 2L`). |
+| **Duplicate customer names ("Ramesh Sharma"):** Asking the merchant to repeat the entire bill destroys counter flow. | **Slot-level disambiguation:** Preserves the parsed items and asks only *"Do Ramesh Sharma hain — Gali do wale ya Gali paanch wale?"* with an auto-rearming mic loop and large numbered tap cards. |
+| **ASR digit confusions in noise (*do* ↔ *dus*):** Silent mis-billings destroy trust. | **4-layer defense:** (1) N-best×3 ASR consensus check, (2) catalog-only integer-paise pricing & sanity caps, (3) mandatory spoken/visual read-back before commit, and (4) 2-strike fallback to a giant touch keypad (`1 · 2 · 5 · ½ · ¼`). |
+| **Social privacy at a crowded counter:** Announcing a customer's total debt aloud in front of neighbours causes embarrassment. | **Chupke Mode (Counter Privacy):** Sensitive balance read-backs are suppressed from TTS (*"Bill taiyaar hai, screen dekhiye"*) and blurred on screen until tapped. |
+| **Tier-3 connectivity & ₹1–2 margins:** Cloud-only LLM wrappers cost ₹600+/shop/month and fail when mobile data drops. | **₹0/month offline-first base tier:** The NLU parser, state machine, and IndexedDB ledger run 100% in the browser (`1.44 ms` p50 parse latency). Receipts use free `wa.me` deep links rather than paid WhatsApp Business API calls. |
+
+---
+
+## 2. System Architecture & Money-Safety Invariants
+
+```
+BROWSER (100% of core product works offline, zero keys)                   NEXT.JS SERVER (Optional cloud proxies only)
+┌────────────────────────────────────────────────────────────────────┐    ┌──────────────────────────────────────────┐
+│ Input Tiers:                                                       │    │ GET  /api/health  -> { ok: true }        │
+│  • Tier 0: Web Speech API (hi-IN / en-IN, N-best×3 alternatives)   │    │ GET  /api/config  -> "ready" | "not set" │
+│  • Tier 1: Sarvam saaras:v4 STT (optional key, codemix mode)       │◀──▶│ POST /api/stt     -> Sarvam STT proxy    │
+│  • Tier 2: Wispr Flow / OS Dictation (burst detector: 12c/50ms)    │    │ POST /api/tts     -> Sarvam TTS proxy    │
+│  • Tier 3: ▶ 45s Guided Tour, 9 Landing Cards, Sample Chips, Type  │    │ POST /api/assist  -> Gemini / Claude     │
+│                                                                    │    └──────────────────────────────────────────┘
+│ Deterministic Hinglish NLU Pipeline (lib/nlu/):                    │
+│  1. normalize.ts   -> ₹/unit expansion, clause punctuation         │
+│  2. translit.ts    -> Devanagari → Latin + schwa deletion          │
+│  3. numbers.ts     -> Hindi cardinals, compounds & fractions       │
+│  4. parse.ts       -> Repair markers, customer/SKU fuzzy match     │
+│  5. consensus.ts   -> N-best×3 slot agreement voter                │
+│                                                                    │
+│ Pure Counter State Machine (lib/machine/counter.ts):               │
+│  IDLE -> LISTENING -> DISAMBIGUATING / ASK_PRICE / KEYPAD          │
+│       -> CONFIRMING (supports voice line edits) -> COMMITTED       │
+│                                                                    │
+│ Append-Only Event Ledger (lib/ledger/ via Dexie IndexedDB):        │
+│  • Integer paise (money) & integer milli-units (quantities)        │
+│  • Events: OPENING | CREDIT_SALE | CASH_SALE | PAYMENT | REVERSAL  │
+│  • Undo writes a cryptographic/audit-safe REVERSAL event           │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+### Non-Negotiable Financial Invariants
+1. **No Floating-Point Money:** `lineAmountPaise(qtyMilli, pricePerUnitPaise)` computes `Math.round((qtyMilli * pricePerUnitPaise) / 1000)` in integer paise.
+2. **AI Never Sets a Price:** Every item price comes from the local catalog (`SEED_CATALOG` + merchant-learned items). Optional cloud LLM assist (`/api/assist`) receives only item/customer names (never prices) and outputs normalized romanized Hinglish text that is fed back into `parse()`.
+3. **Immutable Audit Trail:** Deleting an entry is impossible. Saying *"pichli entry cancel karo"* or pressing `Ctrl+Z` invokes `buildReversal(events, targetId, source)`, appending a `REVERSAL` event that negates `netDeltaPaise` and prevents double-reversal (`LedgerError`).
+
+---
+
+## 3. Canonical User Flows (All Testable Without a Mic or API Keys)
+
+- **Flow A — Hero Credit Sale + Mid-Sentence Repair + Duplicate Customer Disambiguation:**
+  - Utterance: *"Ramesh Sharma ke khaate mein do kilo Aashirvaad atta, ek litre Fortune tel — nahi, do litre tel — aur pachaas rupaye nagad jama"*
+  - Result: Parses `Atta 2 kg (₹110)` + `Oil 1L → 2L (₹290, repair recorded)` − `₹50 cash jama` = `net udhaar +₹350`. Detects 2 customers named Ramesh Sharma (`c-ramesh-2` Gali 2, `c-ramesh-5` Gali 5) → asks *"Gali do wale ya Gali paanch wale?"* → user says *"Gali do wale"* → reads back full itemised bill → user says *"Haan, bhej do"* → commits `+35000` paise.
+- **Flow B — Payment (`PAYMENT`):**
+  - Utterance: *"Sunita Devi ne sau rupaye diye"* → reads back ₹100 jama and updated balance (₹80) → *"haan"* → commits `-10000` paise.
+- **Flow C — Privacy-Aware Balance Lookup (`LOOKUP_BALANCE`):**
+  - Utterance: *"Ramesh gali paanch ka baaki kitna hai"* → displays `₹420` card; in Chupke mode speaks only *"Screen pe dikha diya"*.
+- **Flow D — Unknown Item Learning (`ASK_PRICE`):**
+  - Utterance: *"Arif ko ek packet Haldiram bhujia"* → asks *"Haldiram bhujia naya item hai — daam kitna?"* → *"pachpan rupaye"* → adds item to catalog at `₹55/pkt`, prices bill, and transitions to `CONFIRMING`.
+- **Flow E — Voice Edits During Confirmation:**
+  - While in `CONFIRMING`: *"ek Maggi aur jodo"* or *"atta hatao"* modifies the draft bill in place and re-reads the updated total.
+- **Flow F — Non-Destructive Undo (`UNDO`):**
+  - Utterance: *"pichli entry cancel karo"* or `Ctrl+Z` → confirms and writes an exact `REVERSAL` event.
+
+---
+
+## 4. Measured Evaluation Report (`npm run eval` & Live at `/eval`)
+
+Executed deterministically by `lib/nlu/parse.ts` with **zero API keys**:
+
+| Metric | Measured Value |
+|---|---|
+| **Golden Corpus Size** | **202 utterances** (132 hand-written + 70 templated across 19 categories) |
+| **Bill-Exact Accuracy (Clean Corpus)** | **100%** (intent, customer, every item & milli-qty, and cash paise all exact) |
+| **Intent Accuracy (Clean Corpus)** | **100%** |
+| **Safe-Failure Rate (Clean Corpus)** | **100%** (0 silent money errors) |
+| **Parser Latency (On-Device)** | **p50: 1.44 ms · p95: 2.84 ms** |
+| **Held-Out Generalisation Set (30 unseen utterances)** | **96.7% bill-exact (29/30)** · 1 disclosed alias miss (`ho-23`: *"ek Amul makkhan"* → milk) |
+| **Automated Unit & Corpus Test Suite (`vitest run`)** | **94 / 94 tests passing** across 5 test files (`numbers`, `translit`, `ledger`, `machine`, `corpus`) |
+
+### Category Breakdown (202-Utterance Golden Corpus)
+- `basic_credit`: 16/16 (100%)
+- `fractions`: 16/16 (100%)
+- `self_correction`: 14/14 (100%)
+- `payment`: 10/10 (100%)
+- `mixed_pay`: 5/5 (100%)
+- `amount_based`: 2/2 (100%)
+- `lookup`: 7/7 (100%)
+- `undo`: 3/3 (100%)
+- `cash_sale`: 3/3 (100%)
+- `new_customer`: 2/2 (100%)
+- `devanagari`: 10/10 (100%)
+- `asr_misspellings`: 11/11 (100%)
+- `filler_heavy`: 4/4 (100%)
+- `must_clarify`: 6/6 (100%)
+- `negative`: 2/2 (100%)
+- `confirm_state`: 10/10 (100%)
+- `disambig_state`: 7/7 (100%)
+- `price_state`: 4/4 (100%)
+- `generated`: 70/70 (100%)
+
+### Simulated ASR Damage Robustness Sweep (167 Money Utterances)
+- **0% token corruption:** 100.0% bill-exact · 100.0% safe-failure
+- **10% token corruption:** 94.0% bill-exact · 80.0% safe-failure
+- **20% token corruption:** 88.6% bill-exact · 78.9% safe-failure
+- **30% token corruption:** 80.2% bill-exact · 60.6% safe-failure
+
+---
+
+## 5. HTTP & API Reference
+
+- `GET /` — Main application (Landing + live pinned Counter Phone App on desktop; full-screen Counter App on mobile).
+- `GET /eval` — Live in-browser evaluation suite executing `runEval(CORPUS)` and `HELDOUT` scoring.
+- `GET /api/health` — Returns `200 OK` `{"ok":true,"app":"gallavani","time":"ISO-8601"}`.
+- `GET /api/config` — Returns `200 OK` JSON indicating `"ready"` or `"not set"` for optional cloud tiers (`assist`, `stt`, `tts`). Never exposes secrets.
+- `POST /api/assist` — Optional low-confidence Hinglish utterance cleanup via Gemini (`gemini-flash-lite-latest`) or Anthropic (`claude-haiku-4-5`). Returns `503 {"status":"not set"}` when no key is configured, ensuring clean client fallback to deterministic rules.
+- `POST /api/stt` — Optional Sarvam `saaras:v4` (`mode=codemix`) speech-to-text proxy. Returns `503 {"status":"not set"}` without `SARVAM_API_KEY`.
+- `POST /api/tts` — Optional Sarvam `bulbul:v4-flash` text-to-speech proxy. Returns `503 {"status":"not set"}` without `SARVAM_API_KEY`.
+
+---
+
+## 6. Privacy & DPDP Act 2023 Compliance
+- **Local-First Storage:** Customer names, phone numbers, and ledger events live in browser IndexedDB (`gallavani_v1`). Raw audio is never persisted.
+- **Explicit Consent & Right to Erasure:** WhatsApp (`wa.me`) receipts require per-customer opt-in (`waOptIn`). Every customer profile includes a one-tap **Mitayein (Erase)** action that permanently purges their record and events, plus full **Backup JSON** export.

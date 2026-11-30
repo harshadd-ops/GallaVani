@@ -1,0 +1,32 @@
+# GallaVani: Bolke likho, khata pakka
+
+> Voice-first udhaar (credit) and cash ledger for Indian kirana counters, built for the Scaler × Wispr Flow "India Runs on Voice" Hackathon 2026 (Track 04: Small Business). A shopkeeper speaks one Hindi or Hinglish sentence and gets a checked, itemised ledger entry—handling mid-sentence self-corrections, slot-level disambiguation, privacy-aware read-back (Chupke mode), and one-step reversal undo—entirely offline and with zero API keys required.
+
+GallaVani is architected around one non-negotiable invariant: **money is owned by deterministic code, never by generative AI.** All monetary amounts are stored as integer paise (`₹350` = `35000` paise) and all quantities as integer milli-units (`2.5 kg` = `2500` milli-kg) inside an append-only browser IndexedDB (`Dexie`) event ledger. Prices come exclusively from the shop's catalog. An optional cloud LLM assist (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`) is called only when the deterministic rules parser has low confidence, and it returns cleaned slot words that are re-parsed and priced deterministically by code.
+
+- **One-Command Zero-Key Boot:** `docker compose up --build` → `http://localhost:3000` (needs no `.env` file, no external database container, and no API keys).
+- **No-Mic Interactive Path:** Works without a microphone via the **▶ Play the 45-second tour** button, interactive landing-page sentence cards, sample chips inside the phone UI, typed input, or OS dictation / Wispr Flow (via a 12-char/50ms burst detector with 600ms auto-submit in the `Likho` input).
+- **Measured Accuracy (Not Claimed):**
+  - **202-utterance golden Hinglish corpus** (132 hand-written + 70 templated across 19 categories): **100% bill-exact**, **100% intent accuracy**, **100% safe-failure rate**, **0 silent money errors**.
+  - **30-utterance held-out set** (written after tuning, scored once): **96.7% bill-exact (29/30)**, with the single alias miss (`"ek Amul makkhan"` → Amul milk) transparently left visible.
+  - **Simulated ASR damage curve:** **94.0%** bill-exact at 10% token corruption, **88.6%** at 20% corruption, **80.2%** at 30% corruption.
+  - **On-device parser latency:** **1.44 ms p50 / 2.84 ms p95** (zero network round-trips).
+  - **Automated Verification Suite:** **94 passing Vitest unit & corpus tests** across 5 test suites (`npm run verify` runs `tsc --noEmit` + `vitest run` + `tsx eval/run.ts`).
+
+## Live Application & Verification Endpoints
+
+- [Counter App & Interactive Landing (`/`)](http://localhost:3000/): Desktop view shows the interactive story on the left and the real, live kirana phone app pinned on the right; mobile view goes full-screen into the 4-tab counter app (`Bolo`, `Khata`, `Aaj`, `Aur`).
+- [Live Hinglish Evaluation Harness (`/eval`)](http://localhost:3000/eval): Executes the 202-utterance golden corpus, 30-utterance held-out set, and simulated ASR noise perturbation sweep live in the browser, plus an interactive NLU parser probe.
+- [Full Technical & Evaluation Briefing (`/llms-full.txt`)](http://localhost:3000/llms-full.txt): Complete self-contained Markdown documentation of GallaVani's architecture, NLU pipeline, state machine, ledger invariants, Track 04 alignment, and full evaluation tables.
+- [Zero-Key Health Probe (`/api/health`)](http://localhost:3000/api/health): Returns `{"ok":true,"app":"gallavani","time":"..."}` (HTTP 200).
+- [Cloud Tier Status Probe (`/api/config`)](http://localhost:3000/api/config): Reports `"ready"` or `"not set"` for optional `assist` (Gemini/Claude), `stt` (Sarvam `saaras:v4`), and `tts` (Sarvam `bulbul:v4-flash`) without ever exposing key material.
+
+## Core Architecture & Source Modules
+
+- `lib/nlu/parse.ts`: Deterministic Hinglish NLU rules engine (intent classification, customer resolution, item/quantity extraction, mid-sentence self-repair, confidence & ambiguity flags).
+- `lib/nlu/numbers.ts` & `lib/nlu/hindi-words.ts`: Hindi/Hinglish cardinal, compound (`dhai sau` = 250, `sawa sau` = 125), and fractional (`pau` = 0.25, `aadha` = 0.5, `pauna` = 0.75, `sawa` = 1.25, `dedh` = 1.5, `dhai` = 2.5, `saadhe-N` = N+0.5) number grammar and spoken Hindi read-back generator.
+- `lib/nlu/translit.ts` & `lib/nlu/phonetic.ts`: Devanagari-to-Latin transliteration with schwa deletion, nasalization handling, phonetic key folding (`Aashirvaad` ↔ `ashirvad`), and Jaro-Winkler similarity matching.
+- `lib/nlu/consensus.ts`: N-best (×3) ASR alternative voter that detects digit/quantity disagreements (`do` vs `dus`) and flags only the disputed slot.
+- `lib/machine/counter.ts`: Pure deterministic reducer driving the counter state machine (`IDLE` → `LISTENING` → `DISAMBIGUATING` / `ASK_PRICE` / `KEYPAD` → `CONFIRMING` → `COMMITTED`).
+- `lib/ledger/money.ts`, `lib/ledger/ledger.ts`, & `lib/ledger/db.ts`: Integer-paise & milli-unit arithmetic, append-only Dexie/IndexedDB event log, derived customer balances, non-destructive reversal undo, and bilingual WhatsApp (`wa.me`) parchi generator.
+- `lib/voice/stt.ts`, `lib/voice/tts.ts`, `lib/voice/noise.ts`, & `lib/voice/burst.ts`: Tiered Web Speech / Sarvam STT & TTS, Chupke privacy filter, procedural WebAudio bazaar-noise generator, and Wispr Flow / OS dictation burst detector.

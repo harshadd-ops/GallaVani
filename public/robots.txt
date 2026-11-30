@@ -1,0 +1,95 @@
+# GallaVani — robots.txt
+# Voice-first udhaar & cash ledger for Indian kirana counters
+
+User-agent: *
+Allow: /
+Allow: /eval
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /api/health
+Allow: /api/config
+Disallow: /api/assist
+Disallow: /api/stt
+Disallow: /api/tts
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-CloudVertexBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Cohere-ai
+Allow: /
+
+User-agent: cohere-training-data-crawler
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: FirecrawlAgent
+Allow: /
+
+User-agent: JinaBot
+Allow: /
+
+Sitemap: http://localhost:3000/sitemap.xml
+LLMs-Txt: http://localhost:3000/llms.txt
+LLMs-Full-Txt: http://localhost:3000/llms-full.txt
