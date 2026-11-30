@@ -1,0 +1,14 @@
+{
+  "name": "gallavani-deck-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds the pitch deck PDF and PPTX from deck.html",
+  "scripts": {
+    "pdf": "node build-deck.mjs",
+    "pptx": "node build-pptx.mjs"
+  },
+  "devDependencies": {
+    "pptxgenjs": "^4.0.1",
+    "puppeteer-core": "^25.19.0"
+  }
+}
