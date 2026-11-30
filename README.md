@@ -17,17 +17,19 @@ docker compose up --build
 
 Open **http://localhost:3000**. No `.env` file and no API keys are needed; the full voice flow works out of the box.
 
-**Testing without a microphone?** Click **▶ 45-sec tour** in the top bar, or tap any sample chip under the command pill. Both run the real parser, real read-back speech and real ledger writes.
+On a laptop you get a short landing page with the **real phone app pinned on the right**: it stays in view while you scroll, and every "Try it" card on the page sends that sentence to the live app. Open the same URL on a phone and the app goes full screen. The app has four tabs: **Bolo** (speak a bill), **Khata** (customers and balances), **Aaj** (today's entries, undo, receipts) and **Aur** (settings, items and prices, noise test, engines).
 
-**With a mic:** use Chrome or Edge, tap the round mic orb (or hold **Space**) and say:
+**Testing without a microphone?** Press **▶ Tour** on the phone (or **Play the 45-second tour** on the page), tap any sample under the bill, or click a sentence card on the landing page. Both run the real parser, real read-back speech and real ledger writes.
+
+**With a mic:** use Chrome or Edge, tap the big mic on the phone (or hold **Space**) and say:
 
 > *Ramesh Sharma ke khaate mein do kilo Aashirvaad atta, ek litre Fortune tel, nahi, do litre tel, aur pachaas rupaye nagad jama.*
 
 GallaVani asks which Ramesh you mean, you say *"Gali do wale"*, it reads the bill back, and you say *"Haan, bhej do"*. The mic re-arms on its own after each question, so the whole flow is hands-free.
 
-Other things to try: *"Sunita Devi ne sau rupaye diye"* · *"Ramesh gali paanch ka baaki kitna hai"* · *"Arif ko ek packet Haldiram bhujia"* (it learns a new item and its price) · *"pichli entry cancel karo"* · *"aaj ka hisaab batao"* · turn on **📢 Shor** to play real bazaar noise through your speakers while you talk · turn on **🤫 Chupke** so balances are never spoken aloud.
+Other things to try: *"Sunita Devi ne sau rupaye diye"* · *"Ramesh gali paanch ka baaki kitna hai"* · *"Arif ko ek packet Haldiram bhujia"* (it learns a new item and its price) · *"pichli entry cancel karo"* · *"aaj ka hisaab batao"* · use **Aur → Shor test** to play real bazaar noise through your speakers while you talk · turn on **Chupke** (top right of the phone) so balances are never spoken aloud.
 
-**Using Wispr Flow, Gboard voice typing or OS dictation?** Dictate straight into the command pill. A burst detector notices dictated text and submits it automatically after a 600 ms pause.
+**Using Wispr Flow, Gboard voice typing or OS dictation?** Tap **Likho** on the phone and dictate into the box. A burst detector notices dictated text and submits it automatically after a 600 ms pause.
 
 Local dev without Docker: `npm ci && npm run dev`. Tests: `npm test`. Eval: `npm run eval`.
 
@@ -94,10 +96,10 @@ Copy `.env.example` to `.env` and `docker compose up` picks the keys up. **Never
 
 ## Honest limitations
 
-- Browser STT quality varies (best in Chrome/Edge). Firefox has no free Web Speech API; there, use sample chips, typing or dictation, or set a Sarvam key.
+- Browser STT quality varies (best in Chrome/Edge). Firefox has no free Web Speech API; there, use the samples, typing or dictation, or set a Sarvam key.
 - A digit confusion that produces another valid number (*do* → *dus*) can't be detected from one transcript. The live app relies on N-best disagreement, sanity limits, read-back and undo for this.
 - Known held-out miss: *"ek Amul makkhan"* resolves to Amul milk (alias gap).
-- The demo catalog and customers are seeded; **Reset demo shop** (⚙) restores them.
+- The demo catalog and customers are seeded; **Aur → Demo reset** restores them.
 
 ## Repo map
 

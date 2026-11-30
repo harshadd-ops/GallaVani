@@ -479,10 +479,39 @@ export function useCounter() {
         machineRef.current = initialState;
       }
     },
+    async addCustomer(name: string, localityNo?: number, phone?: string) {
+      const clean = name.trim().replace(/\s+/g, " ");
+      if (!clean) return null;
+      let c = await store.addCustomer(clean, localityNo);
+      if (phone?.trim()) {
+        c = { ...c, phone: phone.replace(/\D/g, ""), waOptIn: true };
+        await store.updateCustomer(c);
+      }
+      const cs = [...dataRef.current.customers, c];
+      dataRef.current = { ...dataRef.current, customers: cs };
+      setCustomers(cs);
+      return c;
+    },
+    async updateCustomer(c: Customer) {
+      await store.updateCustomer(c);
+      const cs = dataRef.current.customers.map((x) => (x.id === c.id ? c : x));
+      dataRef.current = { ...dataRef.current, customers: cs };
+      setCustomers(cs);
+    },
+    /** Add a new catalog item or change an existing item's price (prices only ever come from here). */
+    async saveItem(item: CatalogItem) {
+      await store.addCatalogItems([item]);
+      const exists = dataRef.current.catalog.some((c) => c.id === item.id);
+      const cat = exists ? dataRef.current.catalog.map((c) => (c.id === item.id ? item : c)) : [...dataRef.current.catalog, item];
+      dataRef.current = { ...dataRef.current, catalog: cat };
+      setCatalog(cat);
+    },
     async toggleWa(c: Customer) {
       const next = { ...c, waOptIn: !c.waOptIn };
       await store.updateCustomer(next);
-      setCustomers((cs) => cs.map((x) => (x.id === c.id ? next : x)));
+      const cs = dataRef.current.customers.map((x) => (x.id === c.id ? next : x));
+      dataRef.current = { ...dataRef.current, customers: cs };
+      setCustomers(cs);
     },
     async reverse(id: string) {
       if (reversingIds.current.has(id)) return;

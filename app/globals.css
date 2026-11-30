@@ -160,3 +160,12 @@ html[data-input="keyboard"] [data-pill]:focus-within { outline: 2px solid var(--
   .print-plain { box-shadow: none !important; border-color: #ccc !important; position: static !important; }
 }
 .print-only { display: none; }
+
+/* Phone app: hide inner scrollbar, ping the frame when the landing page drives it */
+.phone-scroll { scrollbar-width: none; }
+.phone-scroll::-webkit-scrollbar { display: none; }
+@keyframes phone-ping { 0% { box-shadow: 0 0 0 0 rgba(255,169,70,.7), 0 30px 60px -20px rgba(26,26,26,.45); } 100% { box-shadow: 0 0 0 22px rgba(255,169,70,0), 0 30px 60px -20px rgba(26,26,26,.45); } }
+@media (min-width: 1024px) { .phone-ping { animation: phone-ping .7s ease-out; } }
+@media (prefers-reduced-motion: reduce) { .phone-ping { animation: none; } }
+/* The pinned phone changes height-neutral content constantly; scroll anchoring would nudge the landing page. */
+html, body { overflow-anchor: none; }

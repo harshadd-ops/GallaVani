@@ -2,8 +2,8 @@
 
 import dynamic from "next/dynamic";
 
-/** IndexedDB + Web Speech live only in the browser, so the counter renders client-side. */
-const CounterApp = dynamic(() => import("./CounterApp"), {
+/** IndexedDB + Web Speech live only in the browser, so the app renders client-side. */
+const Shell = dynamic(() => import("@/components/app/Shell"), {
   ssr: false,
   loading: () => (
     <div className="grid min-h-dvh place-items-center">
@@ -15,5 +15,5 @@ const CounterApp = dynamic(() => import("./CounterApp"), {
 });
 
 export default function ClientApp() {
-  return <CounterApp />;
+  return <Shell />;
 }
